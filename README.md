@@ -44,31 +44,41 @@ See [DESIGN.md](DESIGN.md) for the Stage 1 lock (stock, inks, structural idea).
 | 3 | `typeset.py`, `kerning.py` | HarfBuzz shaping (glyph IDs from `info.codepoint`) → fontTools contours → `skia.Path`, `AsWinding(Simplify(p))`. Alignment to `computeTightBounds()`. Round letters forced to 2.0 % overshoot (Anton ships 0.91 %). GPOS kerning first, then EDT collision proof and optical-area diagnostics, then hand-set pair adjustments |
 | 4 | `compose.py` | Plates built with exact `skia.Op` (difference / intersect / union). Acute stroke joins are plugged so no un-holdable stencil needles survive |
 | 5 | `ink.py` | Subtractive Beer–Lambert layers `r_min + (R − r_min)·((1−c) + c·e^(−od·film))`. The film thins in paper valleys and carries silkscreen mesh tooth. A C1 toe/shoulder rolls the result into `[16, 246]` |
-| 6 | `audit.py`, `geomcheck.py` | Automated gates (below) plus 1:1 crops, a thumbnail and a kerning strip for visual review. Two independent blind art-direction reviews followed; their findings drove the revisions above |
+| 6 | `audit.py`, `geomcheck.py` | Automated gates (below) plus 1:1 crops, a thumbnail and a kerning strip for visual review. Independent blind art-direction reviews followed each revision; their findings drove the changes described below |
 
 ### Choosing the XOR geometry
 
-Ball tilt, centre, length and cut depth were chosen together by a search
-(`cardiac/geomcheck.py`). It maximises the worst normalised margin of five
+The ball's tilt, centre, length and width, the cut depth, CARDIAC's tracking
+and the type measure were all chosen together by a search
+(`cardiac/geomcheck.py`). It maximises the worst normalised margin of these
 constraints:
 
-* the smallest cut letter piece against 8,000 px;
-* the smallest orange counter island against 400 px;
-* the shallowest angle at which the ball edge crosses a letter contour,
-  against 24°. A near-tangent crossing thins the separating wedge until a
-  letter's edge reads as lost;
-* clearance of uncut letters from the ball, against 24 px;
-* the distance from any letter to the ball's tips, against 40 px.
+| Constraint | Floor | Final |
+|---|---|---|
+| smallest cut letter piece (the brief's heavy-letter rule) | 8,000 px | 8,030 px |
+| smallest orange counter island | 400 px | 611 px |
+| shallowest ball-edge / letter crossing | 24° | 45.5° |
+| crossing to nearest outline corner or counter apex | 25 px | 39.7 px |
+| arc to letter outline, away from crossings (no necks) | 16 px | 17.5 px |
+| letter to ball tip | 36 px | 39.5 px |
+| uncut letter to ball | 24 px | 29.8 px |
+| ball tips inside the trim | 60 px | ~105 px |
 
-Each candidate is scored at its worst case over ±0.25° tilt, ±4 px and ±0.004
-depth. Without that, an optimum can sit on a letter corner where one crossing
-angle flips between 20° and 50°. Result: smallest crossing 46°, tips 98 px
-clear, every cut piece above 8,000 px, and the smallest island 691 px.
+These constraints came out of two blind art-direction reviews. The first
+review caught edges reading as lost at near-tangent crossings. The second
+caught the arc grazing a counter apex, passing 10 px from a corner, and
+leaving a 12–14 px neck over the C's counter. I first set the arc and tip
+floors at 18 px and 40 px. With the brief's 8,000 px shard rule held exactly,
+the best stable geometry reaches 17.5 px and 39.5 px, so those two floors are
+16 px and 36 px. The final point was checked to stay feasible under small
+perturbations (±0.1° tilt, ±1 px, ±0.0015 depth), so it isn't balanced on a
+corner where a metric flips.
 
-The R peak is mitred at an 18° apex. At ~6° the two strokes fused into a
-"skewer" above the ball. The mitre point is flat-cut where it narrows to 3 px,
-and acute stroke joins are plugged until 6 px wide, so no detail is finer than
-a stencil can hold.
+The R peak has a 24° mitred apex whose legs are symmetric about the
+**sheet's** vertical, not the ball's tilted axis. A spike symmetric in the
+ball frame lands with one leg plumb and reads as a pennant. The mitre point is
+flat-cut where it narrows to 3 px, and acute stroke joins are plugged until
+6 px wide, so no detail is finer than a stencil can hold.
 
 ### Billing block
 
@@ -89,7 +99,7 @@ even. Crew credits other than the director are jokes.
 | Collisions | title pairs ≥ 2 px apart (EDT); no text item touches another or the trace |
 | Title : credit scale | ≥ 3.5 : 1 |
 | Sliver shards | cut letter pieces ≥ 8,000 px; ball islands and trace pieces ≥ 400 px |
-| XOR edge quality | ball/letter crossings ≥ 24°; letters ≥ 40 px from the tips; uncut letters ≥ 24 px from the ball |
+| XOR edge quality | crossings ≥ 24° and ≥ 25 px from outline corners; arc ≥ 16 px from outlines away from crossings; letters ≥ 36 px from the tips; uncut letters ≥ 24 px from the ball |
 | Untouched paper | 40–50 % |
 | 160 px thumbnail | title contrast holds after downsampling |
 

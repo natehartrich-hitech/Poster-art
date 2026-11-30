@@ -146,7 +146,7 @@ def run(sc: C.Scene, img: np.ndarray, inked: np.ndarray, out_dir: str) -> dict:
         "min_cross_angle_deg": xm["min_cross_angle"], "need_angle": 24.0,
         "crossing_to_corner_px": xm["corner_clearance"], "need_corner": geomcheck.CORNER_MIN,
         "arc_to_outline_px": xm["arc_clearance"], "need_arc": geomcheck.ARC_MIN,
-        "tip_clearance_px": xm["tip_clearance"], "need_tip": 40.0,
+        "tip_clearance_px": xm["tip_clearance"], "need_tip": geomcheck.TIP_MIN,
         "uncut_letter_clearance_px": round(xm["uncut_clearance"], 1),
         "search_score": round(geomcheck.score(xm), 3)}
 

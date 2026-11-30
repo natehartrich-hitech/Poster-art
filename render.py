@@ -28,13 +28,13 @@ SEED = 19_2025          # every generator derives from this
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
 
 # pulse-wave halftone (orange screen)
-RING_PERIOD = 12.0
+RING_PERIOD = 11.0
 RING_ANGLE = 15.0
 RING_START = 24.0       # clear gutter between ball edge and first wave (px)
 RING_LAMBDA = 52.0      # wave spacing
-RING_REACH = 900.0      # envelope reaches zero here
-RING_PEAK = 0.60        # max dot coverage
-RING_DUTY = -0.10       # tri-wave threshold: <0 leaves a fine dot floor between waves
+RING_REACH = 1100.0     # envelope reaches zero here
+RING_PEAK = 0.62        # max dot coverage
+RING_DUTY = -0.16       # tri-wave threshold: <0 leaves a fine dot floor between waves
 FADE_ABOVE_TITLE = (130.0, 18.0)   # waves die out between these heights above CARDIAC
 
 
@@ -66,7 +66,7 @@ def pulse_tone(sc: C.Scene, h: int, w: int):
         band = quintic((tri - RING_DUTY) / (1.0 - RING_DUTY))
         env = quintic(1.0 - s / (RING_REACH - RING_START)) ** 1.6 * (s > 0)
         env *= quintic(s / RING_LAMBDA)                    # first wave grows in
-        clear = quintic((k - 26.0) / 80.0)                 # feathered clearing at billing
+        clear = quintic((k - 22.0) / 60.0)                 # feathered clearing at billing
         clear *= quintic((kn - 14.0) / 46.0)               # knock-out around navy art
         vfade = quintic((f1 - y) / (f1 - f0))              # quiet above the title
         off = (x < -RING_PERIOD) | (x > w + RING_PERIOD) | (y < -RING_PERIOD) | (y > h + RING_PERIOD)

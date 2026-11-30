@@ -11,7 +11,7 @@ from . import typeset as ts
 from .raster import mask, stroke_to_fill
 
 W, H = 1600, 2400
-MARGIN = 96          # type measure; hard safe margin audited at 48 px
+MARGIN = 97.2       # type measure (tuned with the XOR geometry); safe margin audited at 48 px
 FONTS = os.path.join(os.path.dirname(__file__), "..", "fonts")
 
 # --- Stage 1 lock: paper + two spot inks (final printed sRGB targets) --------
@@ -20,19 +20,19 @@ NAVY = (22, 30, 52)       # Bears navy #0B162A lifted off the 16 floor
 ORANGE = (198, 60, 24)    # Bears orange #C83803, blue lifted off the floor
 
 # --- Ball + heartbeat -----------------------------------------------------------
-BALL_CENTER = (764.0, 781.0)   # slightly left: lead room ahead of the flight
-BALL_TILT = -11.6          # degrees, right tip up: a ball in flight
-BALL_HALF_LEN = 722.0      # 896/1444 = 0.62, a regulation ball is ~0.61
-BALL_HALF_WID = 448.0
+BALL_CENTER = (803.3, 809.0)   # centred: both tips ~105 px inside the trim
+BALL_TILT = -11.64         # degrees, right tip up: a ball in flight
+BALL_HALF_LEN = 706.3
+BALL_HALF_WID = 460.0
 TRACE_W = 22.0
-R_SPIKE = 560.0            # R-wave height above the flat line (local px)
+R_SPIKE = 620.0            # R-wave height above the flat line (local px)
 S_DEPTH = 120.0            # S-wave trough below the flat line (local px)
 QRS_APEX = 24.0            # R-wave apex angle (deg). 22 px strokes overlap for
                            # w / (2 sin(apex/2)) below the apex: at 18 deg that
                            # is ~70 px, so the escaping peak read as a solid
                            # wedge; at 24 deg the peak shows as an inverted V.
 SEAM_INSET = 72.0          # the trace stops this far inside each tip
-XOR_DEPTH = 0.618          # how far CARDIAC's cap height sinks into the ball.
+XOR_DEPTH = 0.726          # how far CARDIAC's cap height sinks into the ball.
 # Tilt / centre / length / depth were chosen together by a search
 # (geomcheck.score) maximising the worst normalised margin of: smallest cut
 # letter piece / 8000 px, smallest orange counter island / 400 px, shallowest
@@ -46,7 +46,7 @@ STENCIL_MIN_GAP = 6.0      # acute wedges are plugged until this wide
 # display-scale strip, guided by kerning.pair_report. Anton's GPOS has no
 # entries for any of these pairs.
 TITLE_TRACK = -0.006       # BEARS
-CARDIAC_TRACK = -0.006     # CARDIAC; tuned with the ball geometry (see XOR_DEPTH)
+CARDIAC_TRACK = -0.0119    # CARDIAC; tuned with the ball geometry (see XOR_DEPTH)
 TITLE_KERN = {
     "CA": -0.012,   # C's open mouth + A's diagonal admit light; more than this
                     # pinches the C terminal against the A's apex (13 px at -0.022)
@@ -104,15 +104,27 @@ def football_local(a=None, w=None, tip_half_angle=52.0,
 
 
 def qrs_points(R=None, apex=None):
-    """Q, R, S, J vertices for an R wave with the given apex angle."""
+    """Q, R, S, J vertices (ball frame) for an R wave whose two legs are
+    symmetric about SCREEN vertical. In the ball's tilted frame a symmetric
+    spike lands with one leg plumb after rotation and reads as a pennant, so
+    the apex leans by the tilt and each leg is set at apex/2 from that axis."""
     R = R_SPIKE if R is None else R
     apex = QRS_APEX if apex is None else apex
-    k = np.tan(np.deg2rad(apex / 2))
-    q = (150.0 - (R + 26) * k, 26.0)
-    r = (150.0, -R)
-    s_ = (150.0 + (R + S_DEPTH) * k, S_DEPTH)
-    j = (s_[0] + 24.0, 0.0)
-    return q, r, s_, j
+    lean = np.deg2rad(-BALL_TILT)                 # screen-up, expressed in the ball frame
+    up = np.array([np.sin(lean), -np.cos(lean)])
+    r = np.array([150.0, 0.0]) + up * R / np.cos(lean)  # apex sits R above the flat line
+    half = np.deg2rad(apex / 2)
+
+    def leg(sign, y_end):
+        c, s_ = np.cos(sign * half), np.sin(sign * half)
+        d = -np.array([c * up[0] - s_ * up[1], s_ * up[0] + c * up[1]])  # down along the leg
+        t = (y_end - r[1]) / d[1]
+        return tuple(r + t * d)
+
+    q = leg(-1.0, 26.0) if leg(-1.0, 26.0)[0] < r[0] else leg(1.0, 26.0)
+    s_pt = leg(1.0, S_DEPTH) if leg(1.0, S_DEPTH)[0] > r[0] else leg(-1.0, S_DEPTH)
+    j = (s_pt[0] + 24.0, 0.0)
+    return q, tuple(r), s_pt, j
 
 
 def ecg_sharp():
@@ -362,12 +374,15 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
     plugs = transformed(wedge_plugs(ecg_sharp(), TRACE_W), M)
     trace = ts.clean(op(trace, plugs, UNION))
     # flat-cut the mitred R peak where it narrows to 3 px: a finer needle can't
-    # be held by a stencil and rasterises as a detached speck
+    # be held by a stencil and rasterises as a detached speck. The peak's
+    # bisector is screen-vertical, so the cut is a horizontal line on the sheet.
     half = np.deg2rad(QRS_APEX / 2)
-    tip_y = -R_SPIKE - (TRACE_W / 2) / np.sin(half)
+    _, r_local, _, _ = qrs_points()
+    apex_y = M.mapXY(*r_local).y()
+    tip_y = apex_y - (TRACE_W / 2) / np.sin(half)
     keep = skia.Path()
     keep.addRect(skia.Rect(-5000, tip_y + 1.5 / np.tan(half), 5000, 5000))
-    trace = op(trace, transformed(keep, M), INTERSECT)
+    trace = op(trace, keep, INTERSECT)
     stitches = transformed(stitches_local(), M)
 
     left, right = float(MARGIN), float(W - MARGIN)
@@ -405,7 +420,7 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
     # obeys the poster's one rule (on orange, type is bare paper).
     b2 = ts.bounds_of(t2)
     band_top = base2 + 0.02 * cap2 + 58.0      # 58 px below the S's overshoot
-    band_h = 102.0
+    band_h = 112.0
     row_cap = 30.0
     row_base = band_top + (band_h + row_cap) / 2
     pad = 0.9 * row_cap
