@@ -1,0 +1,430 @@
+{
+  "bundled_fonts_only": {
+    "pass": true,
+    "fonts": [
+      "Anton-Regular.ttf",
+      "LeagueGothic-Regular.ttf",
+      "Oswald-w300.ttf",
+      "Oswald-w500.ttf",
+      "Oswald-w600.ttf"
+    ]
+  },
+  "reflectance_16_246": {
+    "pass": true,
+    "min": 20,
+    "max": 242
+  },
+  "wcag_local_contrast": {
+    "pass": true,
+    "items": {
+      "title_CARDIAC_navy": {
+        "ratio": 13.56,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          22,
+          31,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "title_CARDIAC_knockout": {
+        "ratio": 4.23,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          240,
+          233,
+          218
+        ],
+        "bg": [
+          199,
+          61,
+          24
+        ]
+      },
+      "title_BEARS": {
+        "ratio": 13.56,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          22,
+          31,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "billing_star": {
+        "ratio": 13.67,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          22,
+          30,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "billing_film": {
+        "ratio": 13.69,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          22,
+          30,
+          52
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "tagline": {
+        "ratio": 4.23,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          240,
+          233,
+          218
+        ],
+        "bg": [
+          199,
+          61,
+          24
+        ]
+      },
+      "release": {
+        "ratio": 4.23,
+        "need": 3.8,
+        "pass": 1.0,
+        "fg": [
+          240,
+          233,
+          218
+        ],
+        "bg": [
+          199,
+          61,
+          24
+        ]
+      },
+      "credits_0": {
+        "ratio": 13.56,
+        "need": 4.5,
+        "pass": 1.0,
+        "fg": [
+          22,
+          31,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "credits_1": {
+        "ratio": 13.56,
+        "need": 4.5,
+        "pass": 1.0,
+        "fg": [
+          22,
+          31,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "credits_2": {
+        "ratio": 13.67,
+        "need": 4.5,
+        "pass": 1.0,
+        "fg": [
+          22,
+          30,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      },
+      "credits_3": {
+        "ratio": 13.56,
+        "need": 4.5,
+        "pass": 1.0,
+        "fg": [
+          22,
+          31,
+          53
+        ],
+        "bg": [
+          240,
+          233,
+          218
+        ]
+      }
+    }
+  },
+  "text_safe_margin_48": {
+    "pass": true,
+    "items": {
+      "title_CARDIAC_navy": {
+        "min_px": 91.2,
+        "pass": true
+      },
+      "title_CARDIAC_knockout": {
+        "min_px": 123.1,
+        "pass": true
+      },
+      "title_BEARS": {
+        "min_px": 89.4,
+        "pass": true
+      },
+      "billing_star": {
+        "min_px": 71.6,
+        "pass": true
+      },
+      "billing_film": {
+        "min_px": 71.7,
+        "pass": true
+      },
+      "tagline": {
+        "min_px": 125.3,
+        "pass": true
+      },
+      "release": {
+        "min_px": 116.4,
+        "pass": true
+      },
+      "credits_0": {
+        "min_px": 96.0,
+        "pass": true
+      },
+      "credits_1": {
+        "min_px": 96.0,
+        "pass": true
+      },
+      "credits_2": {
+        "min_px": 96.0,
+        "pass": true
+      },
+      "credits_3": {
+        "min_px": 95.8,
+        "pass": true
+      }
+    }
+  },
+  "zero_unintended_collisions": {
+    "pass": true,
+    "title_pairs": {
+      "CARDIAC": [
+        {
+          "pair": "CA",
+          "min_gap_px": 13.0,
+          "overlap_px": 0,
+          "optical_area": 0.1188
+        },
+        {
+          "pair": "AR",
+          "min_gap_px": 24.0,
+          "overlap_px": 0,
+          "optical_area": 0.1064
+        },
+        {
+          "pair": "RD",
+          "min_gap_px": 30.0,
+          "overlap_px": 0,
+          "optical_area": 0.0943
+        },
+        {
+          "pair": "DI",
+          "min_gap_px": 30.0,
+          "overlap_px": 0,
+          "optical_area": 0.0944
+        },
+        {
+          "pair": "IA",
+          "min_gap_px": 21.0,
+          "overlap_px": 0,
+          "optical_area": 0.1004
+        },
+        {
+          "pair": "AC",
+          "min_gap_px": 23.0,
+          "overlap_px": 0,
+          "optical_area": 0.1025
+        }
+      ],
+      "BEARS": [
+        {
+          "pair": "BE",
+          "min_gap_px": 36.0,
+          "overlap_px": 0,
+          "optical_area": 0.0982
+        },
+        {
+          "pair": "EA",
+          "min_gap_px": 2.0,
+          "overlap_px": 0,
+          "optical_area": 0.1481
+        },
+        {
+          "pair": "AR",
+          "min_gap_px": 31.0,
+          "overlap_px": 0,
+          "optical_area": 0.1042
+        },
+        {
+          "pair": "RS",
+          "min_gap_px": 17.0,
+          "overlap_px": 0,
+          "optical_area": 0.1042
+        }
+      ]
+    },
+    "item_hits": []
+  },
+  "title_to_credit_scale": {
+    "pass": true,
+    "ratio": 20.15,
+    "vs_role_words": 33.58
+  },
+  "no_sliver_shards": {
+    "pass": true,
+    "items": {
+      "CARDIAC_navy": {
+        "areas": [
+          14513,
+          15387,
+          19369,
+          33541,
+          38749,
+          49923,
+          53376,
+          60272
+        ],
+        "min": 14513,
+        "need": 8000,
+        "pass": true
+      },
+      "CARDIAC_knockout": {
+        "areas": [
+          9645,
+          10343,
+          12065,
+          24270,
+          33966,
+          37885
+        ],
+        "min": 9645,
+        "need": 8000,
+        "pass": true
+      },
+      "orange_islands_in_ball": {
+        "areas": [
+          1154,
+          2558,
+          4840,
+          144559,
+          256395,
+          307858
+        ],
+        "min": 1154,
+        "need": 400,
+        "pass": true
+      },
+      "trace_navy": {
+        "areas": [
+          1269,
+          1723,
+          4671
+        ],
+        "min": 1269,
+        "need": 400,
+        "pass": true
+      },
+      "band_type_counters_info": {
+        "areas": [
+          20,
+          20,
+          24,
+          24,
+          50,
+          50,
+          101,
+          104,
+          126,
+          116498
+        ],
+        "pass": true,
+        "note": "letter counters of knocked-out tagline; not gated"
+      },
+      "stitches_inside_ball": {
+        "pass": true
+      }
+    }
+  },
+  "untouched_paper_40_50": {
+    "pass": true,
+    "fraction": 0.4901
+  },
+  "thumbnail_160_contrast": {
+    "pass": true,
+    "items": {
+      "title_CARDIAC_navy": {
+        "ratio": 13.53,
+        "pass": 1.0
+      },
+      "title_CARDIAC_knockout": {
+        "ratio": 4.21,
+        "pass": 1.0
+      },
+      "title_BEARS": {
+        "ratio": 13.31,
+        "pass": 1.0
+      }
+    }
+  },
+  "_all_pass": true,
+  "_meta": {
+    "credit_gap_ratio": [
+      1.78,
+      1.9,
+      1.9,
+      1.9
+    ],
+    "credit_line_tracking": [
+      -0.012,
+      0.0198,
+      -0.0008,
+      -0.0003
+    ],
+    "credit_name_cap": 20.0,
+    "credit_role_cap": 12.0,
+    "band_to_credits_gap": 64.5,
+    "title1_cap": 402.92150853231595,
+    "title2_cap": 551.3853237180366,
+    "base1": 1409.7176003480745,
+    "base2": 1995.351252291358,
+    "seed": 192025
+  }
+}
