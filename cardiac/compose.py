@@ -45,7 +45,8 @@ STENCIL_MIN_GAP = 6.0      # acute wedges are plugged until this wide
 # Manual optical kerning (fractions of cap height) — set by eye from the
 # display-scale strip, guided by kerning.pair_report. Anton's GPOS has no
 # entries for any of these pairs.
-TITLE_TRACK = -0.006
+TITLE_TRACK = -0.006       # BEARS
+CARDIAC_TRACK = -0.006     # CARDIAC; tuned with the ball geometry (see XOR_DEPTH)
 TITLE_KERN = {
     "CA": -0.012,   # C's open mouth + A's diagonal admit light; more than this
                     # pinches the C terminal against the A's apex (13 px at -0.022)
@@ -372,7 +373,7 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
     left, right = float(MARGIN), float(W - MARGIN)
 
     # --- title: CARDIAC straddles the ball's lower edge ----------------------
-    t1, cap1 = ts.fit_line(anton, "CARDIAC", left, right, 0.0, TITLE_TRACK,
+    t1, cap1 = ts.fit_line(anton, "CARDIAC", left, right, 0.0, CARDIAC_TRACK,
                            TITLE_KERN, round_overshoot=0.02, optical_overhang=0.012)
     lowest = float(ball_bottom_profile(ball)[int(left):int(right)].max())
     title_cap_top = lowest - xor_depth * cap1
