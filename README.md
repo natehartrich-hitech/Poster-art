@@ -15,17 +15,20 @@ python3 render.py           # ~20 s: renders, audits, writes out/; exits 1 if an
 
 ## The idea
 
-A tilted orange football whose lace is an **ECG heartbeat** running edge to
-edge. One boolean rule drives the whole sheet: **the ball's edge flips
-polarity**.
+A tilted orange football whose lace is an **ECG heartbeat**. One boolean rule
+drives the whole sheet: **on the ball, artwork becomes bare paper, and off it,
+artwork is navy**.
 
-* The trace is navy ink on paper. Inside the ball it is knocked out to bare
-  paper. The QRS spike punches through the top of the ball and flips back to navy.
-* The word **CARDIAC** straddles the ball's lower edge and follows the same
-  rule: navy below the edge, paper cut out of orange above it.
-* The orange band under **BEARS** carries the tagline the same way, as paper
-  out of orange.
+* The trace and stitches are knocked out of the orange as paper. The R peak
+  breaks through the top of the ball and turns navy as it escapes.
+* The word **CARDIAC** straddles the ball's lower edge under the same rule:
+  navy below the edge, paper cut out of orange above it.
+* The orange band under **BEARS** carries the tagline the same way.
 * Orange AM halftone pulse waves radiate from the silhouette.
+
+Because navy and orange only ever meet with paper between them, the
+separations tolerate misregistration. A shift just moves a navy/paper boundary
+inside a letter, so no trap is needed.
 
 See [DESIGN.md](DESIGN.md) for the Stage 1 lock (stock, inks, structural idea).
 
@@ -38,16 +41,31 @@ See [DESIGN.md](DESIGN.md) for the Stage 1 lock (stock, inks, structural idea).
 | 3 | `typeset.py`, `kerning.py` | HarfBuzz shaping (glyph IDs from `info.codepoint`) → fontTools contours → `skia.Path`, `AsWinding(Simplify(p))`. Alignment to `computeTightBounds()`. Round letters forced to 2.0 % overshoot (Anton ships 0.91 %). GPOS kerning first, then EDT collision proof and optical-area diagnostics, then hand-set pair adjustments |
 | 4 | `compose.py` | Plates built with exact `skia.Op` (difference / intersect / union). Acute stroke joins are plugged so no un-holdable stencil needles survive |
 | 5 | `ink.py` | Subtractive Beer–Lambert layers `r_min + (R − r_min)·((1−c) + c·e^(−od·film))`. The film thins in paper valleys and carries silkscreen mesh tooth. A C1 toe/shoulder rolls the result into `[16, 246]` |
-| 6 | `audit.py` | Automated gates (below) plus 1:1 crops, a thumbnail and a kerning strip for visual review |
+| 6 | `audit.py`, `geomcheck.py` | Automated gates (below) plus 1:1 crops, a thumbnail and a kerning strip for visual review. Two independent blind art-direction reviews followed; their findings drove the revisions above |
 
 ### Choosing the XOR geometry
 
-Ball tilt, centre, length and cut depth were picked together by a search. It
-maximises the worse of two margins: the smallest cut letter piece against
-8,000 px, and the smallest orange counter island against 400 px. Uncut letters
-must also keep at least 24 px of clearance. Two Anton features make the window
-narrow: the R's open leg notch and the A's needle-thin counter. At the chosen
-setting the worst letter piece is 9,645 px and the smallest island 1,153 px.
+Ball tilt, centre, length and cut depth were chosen together by a search
+(`cardiac/geomcheck.py`). It maximises the worst normalised margin of five
+constraints:
+
+* the smallest cut letter piece against 8,000 px;
+* the smallest orange counter island against 400 px;
+* the shallowest angle at which the ball edge crosses a letter contour,
+  against 24°. A near-tangent crossing thins the separating wedge until a
+  letter's edge reads as lost;
+* clearance of uncut letters from the ball, against 24 px;
+* the distance from any letter to the ball's tips, against 40 px.
+
+Each candidate is scored at its worst case over ±0.25° tilt, ±4 px and ±0.004
+depth. Without that, an optimum can sit on a letter corner where one crossing
+angle flips between 20° and 50°. Result: smallest crossing 46°, tips 98 px
+clear, every cut piece above 8,000 px, and the smallest island 691 px.
+
+The R peak is mitred at an 18° apex. At ~6° the two strokes fused into a
+"skewer" above the ball. The mitre point is flat-cut where it narrows to 3 px,
+and acute stroke joins are plugged until 6 px wide, so no detail is finer than
+a stencil can hold.
 
 ### Billing block
 
@@ -68,6 +86,7 @@ even. Crew credits other than the director are jokes.
 | Collisions | title pairs ≥ 2 px apart (EDT); no text item touches another or the trace |
 | Title : credit scale | ≥ 3.5 : 1 |
 | Sliver shards | cut letter pieces ≥ 8,000 px; ball islands and trace pieces ≥ 400 px |
+| XOR edge quality | ball/letter crossings ≥ 24°; letters ≥ 40 px from the tips; uncut letters ≥ 24 px from the ball |
 | Untouched paper | 40–50 % |
 | 160 px thumbnail | title contrast holds after downsampling |
 

@@ -42,7 +42,7 @@ def paper_height(h: int, w: int, seed: int) -> np.ndarray:
         n = ndimage.gaussian_filter(rng.standard_normal((h, w)).astype(np.float32), sigma)
         hgt += weight * n / (n.std() + 1e-8)
     fib = ndimage.gaussian_filter(_fibres(h, w, rng, 9000), 0.6)
-    hgt += 0.55 * (fib - fib.mean()) / (fib.std() + 1e-8)
+    hgt += 0.40 * (fib - fib.mean()) / (fib.std() + 1e-8)
     hgt -= hgt.mean()
     hgt /= hgt.std()
     return hgt

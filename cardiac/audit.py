@@ -8,6 +8,7 @@ from PIL import Image
 from scipy import ndimage
 
 from . import compose as C
+from . import geomcheck
 from . import typeset as ts
 from .kerning import pair_report
 from .raster import mask
@@ -137,6 +138,16 @@ def run(sc: C.Scene, img: np.ndarray, inked: np.ndarray, out_dir: str) -> dict:
     ball_m = mask(sc.ball, w, h) > 0.5
     shard["stitches_inside_ball"] = {"pass": bool((st & ~ball_m).sum() == 0)}
     gates["no_sliver_shards"] = {"pass": all(v["pass"] for v in shard.values()), "items": shard}
+
+    # 7b. XOR edge quality: no near-tangent crossings, letters clear of tips
+    xm = geomcheck.xor_metrics(sc.ball, [g.path for g in sc.title1], C.ball_tips(), w, h)
+    gates["xor_edge_quality"] = {
+        "pass": xm["min_cross_angle"] >= 24.0 and xm["tip_clearance"] >= 40.0
+                and xm["uncut_clearance"] >= 24.0,
+        "min_cross_angle_deg": xm["min_cross_angle"], "need_angle": 24.0,
+        "tip_clearance_px": xm["tip_clearance"], "need_tip": 40.0,
+        "uncut_letter_clearance_px": round(xm["uncut_clearance"], 1),
+        "search_score": round(geomcheck.score(xm), 3)}
 
     # 8. untouched paper ------------------------------------------------------------
     white = float((inked < 0.01).mean())

@@ -16,26 +16,27 @@ left as untouched paper (measured per pixel by `audit.py`).
 | Bears Orange | `#C83803` | `#C63F1A`-ish — blue channel lifted off the floor |
 
 Both inks are calibrated as Beer–Lambert optical densities against the paper,
-so the printed result lands inside `[16, 246]` reflectance. Navy over orange
-overprints subtractively (used only for registration trapping).
+so the printed result lands inside `[16, 246]` reflectance. The two inks never
+overlap. The XOR design keeps bare paper between navy and orange, and the
+halftone is knocked out around navy, so the separations need no trap.
 
 ## 3. The one structural idea — "the edge of the ball flips polarity"
 
-A giant orange football silhouette (pure cubic Béziers) tilted 14° in flight.
-Its lace is not a lace: it is an **ECG heartbeat trace** that runs edge to edge
-across the sheet.
+A giant orange football silhouette, built from pure cubic Béziers and tilted
+in flight. Its lace is not a lace: it is an **ECG heartbeat trace**.
 
-* Outside the ball the trace is navy ink on paper; inside the ball it is a
-  knockout — bare paper cut through orange. The QRS spike pierces the top of
-  the ball and flips back to navy where it escapes. The lace's cross-stitches
-  sit on the flat-line, so the stitched lace literally *becomes* the heartbeat.
+* The stitches and the heartbeat are knocked out of the orange as bare paper.
+  The lace's cross-stitches sit on the flat line, so the stitched lace
+  literally *becomes* the heartbeat. The R peak breaks through the top of the
+  ball and turns navy where it escapes.
 * The title word **CARDIAC** straddles the ball's lower edge and obeys the
   same rule: navy on paper below the edge, paper knocked out of orange above
-  it. One boolean rule (`XOR` against the silhouette) drives both the trace
-  and the title, so the type and the shape are a single object.
-* Orange AM halftone pulse waves radiate from the ball's silhouette (iso-
-  distance bands), tapering to nothing through a C2 quintic so no dot ring is
-  cut off hard.
+  it. One boolean rule (XOR against the silhouette) drives both the trace and
+  the title, so the type and the shape are a single object.
+* Orange AM halftone pulse waves radiate from the ball's silhouette. They are
+  iso-distance bands, tapered to nothing through a C2 quintic so no ring of
+  dots is cut off hard, and knocked out around navy so navy never prints over
+  dots.
 * **BEARS** sits below as a solid navy anchor. An orange band aligned to its
   tight ink bounds carries the tagline and release line as paper knockouts —
   the same "on orange, type is paper" rule, and it pulls orange down the sheet

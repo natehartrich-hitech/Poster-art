@@ -20,17 +20,25 @@ NAVY = (22, 30, 52)       # Bears navy #0B162A lifted off the 16 floor
 ORANGE = (198, 60, 24)    # Bears orange #C83803, blue lifted off the floor
 
 # --- Ball + heartbeat -----------------------------------------------------------
-BALL_CENTER = (810.0, 780.0)
-BALL_TILT = -15.4          # degrees, right tip up: a ball in flight
-BALL_HALF_LEN = 766.0
-BALL_HALF_WID = 430.0
+BALL_CENTER = (764.0, 781.0)   # slightly left: lead room ahead of the flight
+BALL_TILT = -11.6          # degrees, right tip up: a ball in flight
+BALL_HALF_LEN = 722.0      # 896/1444 = 0.62, a regulation ball is ~0.61
+BALL_HALF_WID = 448.0
 TRACE_W = 22.0
-R_SPIKE = 575.0            # R-wave height above the flat line (local px)
-XOR_DEPTH = 0.549          # how far CARDIAC's cap height sinks into the ball.
-# Tilt / centre / length / depth were chosen together by a search that
-# maximises the worse of (smallest cut-letter piece / 8000 px) and (smallest
-# orange counter island / 400 px), with >= 24 px clearance for uncut letters.
-# Anton's R leg-notch and the A's needle counter make this window narrow.
+R_SPIKE = 530.0            # R-wave height above the flat line (local px)
+S_DEPTH = 120.0            # S-wave trough below the flat line (local px)
+QRS_APEX = 18.0            # R-wave apex angle (deg). At ~6 deg the two strokes
+                           # fuse into one "skewer" above the ball; ~20 deg
+                           # keeps a legible mitred peak (an inverted V).
+SEAM_INSET = 72.0          # the trace stops this far inside each tip
+XOR_DEPTH = 0.618          # how far CARDIAC's cap height sinks into the ball.
+# Tilt / centre / length / depth were chosen together by a search
+# (geomcheck.score) maximising the worst normalised margin of: smallest cut
+# letter piece / 8000 px, smallest orange counter island / 400 px, shallowest
+# ball-edge/letter crossing / 24 deg (near-tangent crossings make a letter's
+# edge read as lost), uncut-letter clearance / 24 px, letter-to-tip / 40 px —
+# scored as the WORST case over +/-0.25 deg tilt, +/-4 px, +/-0.004 depth so
+# the chosen point is not balanced on a corner where an angle flips 20->50 deg.
 STENCIL_MIN_GAP = 6.0      # acute wedges are plugged until this wide
 
 # Manual optical kerning (fractions of cap height) — set by eye from the
@@ -38,7 +46,8 @@ STENCIL_MIN_GAP = 6.0      # acute wedges are plugged until this wide
 # entries for any of these pairs.
 TITLE_TRACK = -0.006
 TITLE_KERN = {
-    "CA": -0.022,   # C's open mouth + A's diagonal admit too much light
+    "CA": -0.012,   # C's open mouth + A's diagonal admit light; more than this
+                    # pinches the C terminal against the A's apex (13 px at -0.022)
     "AR": 0.000,
     "RD": +0.012,   # leg of R crowds the D stem
     "DI": +0.006,
@@ -62,7 +71,7 @@ def ball_matrix() -> skia.Matrix:
     return m
 
 
-def football_local(a=BALL_HALF_LEN, w=BALL_HALF_WID, tip_half_angle=52.0,
+def football_local(a=None, w=None, tip_half_angle=52.0,
                    tip_reach=0.30, shoulder=0.42, tip_round=26.0) -> skia.Path:
     """Prolate-spheroid silhouette from four cubics (local frame, axis on x).
 
@@ -70,6 +79,8 @@ def football_local(a=BALL_HALF_LEN, w=BALL_HALF_WID, tip_half_angle=52.0,
     the full width carries toward the tips. The control polygon must stay
     convex (slopes falling monotonically from the tip) or the flanks pinch
     into a lemon/leaf shape."""
+    a = BALL_HALF_LEN if a is None else a   # resolved at call time, not import
+    w = BALL_HALF_WID if w is None else w
     t = tip_reach * a
     k = np.tan(np.deg2rad(tip_half_angle))
     s1 = (w - t * k) / (a * (1 - shoulder) - t)
@@ -90,7 +101,21 @@ def football_local(a=BALL_HALF_LEN, w=BALL_HALF_WID, tip_half_angle=52.0,
     return p
 
 
-ECG_SHARP = [(92, 0), (104, 26), (134, -R_SPIKE), (166, 168), (188, 0)]
+def qrs_points(R=None, apex=None):
+    """Q, R, S, J vertices for an R wave with the given apex angle."""
+    R = R_SPIKE if R is None else R
+    apex = QRS_APEX if apex is None else apex
+    k = np.tan(np.deg2rad(apex / 2))
+    q = (150.0 - (R + 26) * k, 26.0)
+    r = (150.0, -R)
+    s_ = (150.0 + (R + S_DEPTH) * k, S_DEPTH)
+    j = (s_[0] + 24.0, 0.0)
+    return q, r, s_, j
+
+
+def ecg_sharp():
+    q, r, s_, j = qrs_points()
+    return [(q[0] - 12, 0.0), q, r, s_, j]
 
 
 def wedge_plugs(points, width, min_gap=STENCIL_MIN_GAP, max_angle=30.0) -> skia.Path:
@@ -120,26 +145,34 @@ def wedge_plugs(points, width, min_gap=STENCIL_MIN_GAP, max_angle=30.0) -> skia.
     return plug
 
 
-def ecg_local(R=R_SPIKE, x0=-1700.0, x1=1700.0) -> skia.Path:
-    """One heartbeat in the ball's frame (y down; negative y is 'up')."""
+def ecg_local(x0=None, x1=None) -> skia.Path:
+    """One heartbeat in the ball's frame (y down; negative y is 'up').
+
+    The flat line runs through the lace stitches and stops SEAM_INSET short of
+    both tips; only the R peak escapes the ball."""
+    x0 = -(BALL_HALF_LEN - SEAM_INSET) if x0 is None else x0
+    x1 = (BALL_HALF_LEN - SEAM_INSET) if x1 is None else x1
+    q, r, s_, j = qrs_points()
     p = skia.Path()
     p.moveTo(x0, 0)
-    p.lineTo(-12, 0)                       # flat line through the lace stitches
-    p.cubicTo(4, 0, 10, -36, 26, -36)      # P wave
-    p.cubicTo(42, -36, 48, 0, 64, 0)
-    p.lineTo(92, 0)                        # PR segment
-    p.lineTo(104, 26)                      # Q
-    p.lineTo(134, -R)                      # R — pierces the ball's top edge
-    p.lineTo(166, 168)                     # S
-    p.lineTo(188, 0)                       # J point
-    p.lineTo(236, -6)                      # ST segment
-    p.cubicTo(272, -10, 300, -92, 334, -92)  # T wave
-    p.cubicTo(370, -92, 394, -6, 436, 0)
+    px = q[0] - 12 - 76                    # P wave sits just before the PR segment
+    p.lineTo(px, 0)
+    p.cubicTo(px + 16, 0, px + 22, -36, px + 38, -36)      # P wave
+    p.cubicTo(px + 54, -36, px + 60, 0, px + 76, 0)
+    p.lineTo(q[0] - 12, 0)                 # PR segment
+    p.lineTo(*q)                           # Q
+    p.lineTo(*r)                           # R — pierces the ball's top edge
+    p.lineTo(*s_)                          # S
+    p.lineTo(*j)                           # J point
+    t0 = j[0] + 42
+    p.lineTo(t0, -6)                       # ST segment
+    p.cubicTo(t0 + 36, -10, t0 + 64, -92, t0 + 98, -92)    # T wave
+    p.cubicTo(t0 + 134, -92, t0 + 158, -6, t0 + 200, 0)
     p.lineTo(x1, 0)
     return p
 
 
-def stitches_local(n=7, x_start=-424.0, pitch=52.0, length=128.0, width=21.0) -> skia.Path:
+def stitches_local(n=7, x_start=-470.0, pitch=52.0, length=128.0, width=21.0) -> skia.Path:
     p = skia.Path()
     for i in range(n):
         x = x_start + i * pitch
@@ -212,11 +245,11 @@ CAST = [
     ("SPECIAL TEAMS", "r"), ("CAIRO SANTOS", "N"), ("TORY TAYLOR", "N"), ("SCOTT DALY", "N"),
 ]
 CREW = [
-    ("MUSIC BY", "r"), ("THE SOLDIER FIELD FAITHFUL", "N"),
+    ("MUSIC BY", "r"), ("THE FAITHFUL", "N"),
     ("EDITED BY", "r"), ("THE TWO-MINUTE WARNING", "N"),
-    ("COSTUMES", "r"), ("NAVY & ORANGE", "N"),
-    ("STUNTS", "r"), ("OVERTIME", "N"),
     ("CASTING", "r"), ("THE DEPTH CHART", "N"),
+    ("WRITTEN BY", "r"), ("HAIL MARY", "N"),
+    ("PRODUCED BY", "r"), ("THE FOURTH QUARTER", "N"),
     ("DIRECTED BY", "r"), ("BEN JOHNSON", "N"),
 ]
 CREDIT_PARAGRAPHS = [(CAST, 3), (CREW, 1)]   # (segments, lines); crew gets its own line
@@ -321,9 +354,18 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
 
     M = ball_matrix()
     ball = ts.clean(transformed(football_local(), M))
-    trace = stroke_to_fill(transformed(ecg_local(), M), TRACE_W)
-    plugs = transformed(wedge_plugs(ECG_SHARP, TRACE_W), M)
+    # mitred joins keep the R peak and S trough sharp; ends stay round
+    trace = stroke_to_fill(transformed(ecg_local(), M), TRACE_W,
+                           join=skia.Paint.kMiter_Join, miter=8.0)
+    plugs = transformed(wedge_plugs(ecg_sharp(), TRACE_W), M)
     trace = ts.clean(op(trace, plugs, UNION))
+    # flat-cut the mitred R peak where it narrows to 3 px: a finer needle can't
+    # be held by a stencil and rasterises as a detached speck
+    half = np.deg2rad(QRS_APEX / 2)
+    tip_y = -R_SPIKE - (TRACE_W / 2) / np.sin(half)
+    keep = skia.Path()
+    keep.addRect(skia.Rect(-5000, tip_y + 1.5 / np.tan(half), 5000, 5000))
+    trace = op(trace, transformed(keep, M), INTERSECT)
     stitches = transformed(stitches_local(), M)
 
     left, right = float(MARGIN), float(W - MARGIN)
@@ -360,8 +402,8 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
     # The band is aligned to the tight ink bounds of BEARS; type inside it
     # obeys the poster's one rule (on orange, type is bare paper).
     b2 = ts.bounds_of(t2)
-    band_top = base2 + 0.062 * cap2
-    band_h = 88.0
+    band_top = base2 + 0.02 * cap2 + 58.0      # 58 px below the S's overshoot
+    band_h = 102.0
     row_cap = 30.0
     row_base = band_top + (band_h + row_cap) / 2
     pad = 0.9 * row_cap
@@ -381,7 +423,7 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
     name_cap = CREDIT_NAME_CAP
     lead = name_cap * CREDIT_LEAD
     n_lines = sum(n for _, n in CREDIT_PARAGRAPHS)
-    first_base = H - MARGIN - lead * (n_lines - 1)
+    first_base = band_top + band_h + 50.0 + name_cap
     lines, ratios, tracks = credit_block(CREDIT_PARAGRAPHS, osw3, lg, name_cap,
                                          CREDIT_ROLE_RATIO, left, right, first_base, lead)
     sc.meta["credit_gap_ratio"] = ratios
@@ -418,6 +460,11 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
     sc.meta.update(title1_cap=cap1, title2_cap=cap2, base1=base1, base2=base2,
                    fonts=sorted(set(ts.LOADED_FONTS)))
     return sc
+
+
+def ball_tips() -> list:
+    m = ball_matrix()
+    return [tuple(m.mapXY(-BALL_HALF_LEN, 0)), tuple(m.mapXY(BALL_HALF_LEN, 0))]
 
 
 def ball_bottom_profile(ball: skia.Path) -> np.ndarray:

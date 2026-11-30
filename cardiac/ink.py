@@ -87,7 +87,7 @@ def deposit(paper_rgb, height, light, layers, seed: int):
         R = R_MIN + (R - R_MIN) * ((1.0 - c) + c * trans)
         inked = np.maximum(inked, cov)
     # raking light acts on the whole surface; an ink film flattens the tooth
-    shade = 1.0 + (light - 1.0) * (1.0 - 0.45 * inked)
+    shade = 1.0 + (light - 1.0) * (1.0 - 0.72 * inked)
     R = R * shade[..., None]
     return R, inked
 

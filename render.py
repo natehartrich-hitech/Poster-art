@@ -34,8 +34,8 @@ RING_START = 24.0       # clear gutter between ball edge and first wave (px)
 RING_LAMBDA = 52.0      # wave spacing
 RING_REACH = 900.0      # envelope reaches zero here
 RING_PEAK = 0.60        # max dot coverage
-RING_DUTY = 0.0         # tri-wave threshold: lower = fatter bands
-FADE_ABOVE_TITLE = (250.0, 40.0)   # waves die out between these heights above CARDIAC
+RING_DUTY = -0.10       # tri-wave threshold: <0 leaves a fine dot floor between waves
+FADE_ABOVE_TITLE = (130.0, 18.0)   # waves die out between these heights above CARDIAC
 
 
 def pulse_tone(sc: C.Scene, h: int, w: int):
@@ -48,6 +48,10 @@ def pulse_tone(sc: C.Scene, h: int, w: int):
         if t.name.startswith("billing"):
             text |= mask(t.path, w, h) > 0.02
     keep = ndimage.distance_transform_edt(~text).astype(np.float32)
+    # knock the screen out around navy artwork (the escaping R peak) so navy
+    # never prints over orange dots; 14 px clear, then the dots grow back in
+    navy_art = mask(C.op(sc.trace, sc.ball, C.DIFF), w, h) > 0.02
+    navy_keep = ndimage.distance_transform_edt(~navy_art).astype(np.float32)
     title_top = sc.title1_baseline - sc.title1_cap
     f0, f1 = title_top - FADE_ABOVE_TITLE[0], title_top - FADE_ABOVE_TITLE[1]
 
@@ -55,13 +59,15 @@ def pulse_tone(sc: C.Scene, h: int, w: int):
         coords = np.stack([np.clip(y, 0, h - 1), np.clip(x, 0, w - 1)])
         d = ndimage.map_coordinates(dist, coords, order=1, mode="nearest")
         k = ndimage.map_coordinates(keep, coords, order=1, mode="nearest")
+        kn = ndimage.map_coordinates(navy_keep, coords, order=1, mode="nearest")
         s = d - RING_START
         phase = np.mod(s / RING_LAMBDA, 1.0)
         tri = 1.0 - np.abs(2.0 * phase - 1.0)            # 0 at band edges, 1 mid-band
         band = quintic((tri - RING_DUTY) / (1.0 - RING_DUTY))
         env = quintic(1.0 - s / (RING_REACH - RING_START)) ** 1.6 * (s > 0)
         env *= quintic(s / RING_LAMBDA)                    # first wave grows in
-        clear = quintic((k - 30.0) / 110.0)                # feathered clearing at billing
+        clear = quintic((k - 26.0) / 80.0)                 # feathered clearing at billing
+        clear *= quintic((kn - 14.0) / 46.0)               # knock-out around navy art
         vfade = quintic((f1 - y) / (f1 - f0))              # quiet above the title
         off = (x < -RING_PERIOD) | (x > w + RING_PERIOD) | (y < -RING_PERIOD) | (y > h + RING_PERIOD)
         return np.where(off, 0.0, RING_PEAK * band * env * clear * vfade)

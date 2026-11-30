@@ -11,19 +11,19 @@
   },
   "reflectance_16_246": {
     "pass": true,
-    "min": 20,
+    "min": 21,
     "max": 242
   },
   "wcag_local_contrast": {
     "pass": true,
     "items": {
       "title_CARDIAC_navy": {
-        "ratio": 13.56,
+        "ratio": 13.67,
         "need": 3.8,
         "pass": 1.0,
         "fg": [
           22,
-          31,
+          30,
           53
         ],
         "bg": [
@@ -33,7 +33,7 @@
         ]
       },
       "title_CARDIAC_knockout": {
-        "ratio": 4.23,
+        "ratio": 4.26,
         "need": 3.8,
         "pass": 1.0,
         "fg": [
@@ -42,7 +42,7 @@
           218
         ],
         "bg": [
-          199,
+          198,
           61,
           24
         ]
@@ -108,7 +108,7 @@
         ]
       },
       "release": {
-        "ratio": 4.23,
+        "ratio": 4.26,
         "need": 3.8,
         "pass": 1.0,
         "fg": [
@@ -117,19 +117,19 @@
           218
         ],
         "bg": [
-          199,
+          198,
           61,
           24
         ]
       },
       "credits_0": {
-        "ratio": 13.56,
+        "ratio": 13.69,
         "need": 4.5,
         "pass": 1.0,
         "fg": [
           22,
-          31,
-          53
+          30,
+          52
         ],
         "bg": [
           240,
@@ -138,12 +138,12 @@
         ]
       },
       "credits_1": {
-        "ratio": 13.56,
+        "ratio": 13.67,
         "need": 4.5,
         "pass": 1.0,
         "fg": [
           22,
-          31,
+          30,
           53
         ],
         "bg": [
@@ -192,7 +192,7 @@
         "pass": true
       },
       "title_CARDIAC_knockout": {
-        "min_px": 123.1,
+        "min_px": 135.0,
         "pass": true
       },
       "title_BEARS": {
@@ -228,7 +228,7 @@
         "pass": true
       },
       "credits_3": {
-        "min_px": 95.8,
+        "min_px": 85.9,
         "pass": true
       }
     }
@@ -239,39 +239,39 @@
       "CARDIAC": [
         {
           "pair": "CA",
-          "min_gap_px": 13.0,
+          "min_gap_px": 17.0,
           "overlap_px": 0,
-          "optical_area": 0.1188
+          "optical_area": 0.1275
         },
         {
           "pair": "AR",
-          "min_gap_px": 24.0,
+          "min_gap_px": 23.0,
           "overlap_px": 0,
-          "optical_area": 0.1064
+          "optical_area": 0.1046
         },
         {
           "pair": "RD",
           "min_gap_px": 30.0,
           "overlap_px": 0,
-          "optical_area": 0.0943
+          "optical_area": 0.0967
         },
         {
           "pair": "DI",
           "min_gap_px": 30.0,
           "overlap_px": 0,
-          "optical_area": 0.0944
+          "optical_area": 0.0934
         },
         {
           "pair": "IA",
           "min_gap_px": 21.0,
           "overlap_px": 0,
-          "optical_area": 0.1004
+          "optical_area": 0.1012
         },
         {
           "pair": "AC",
           "min_gap_px": 23.0,
           "overlap_px": 0,
-          "optical_area": 0.1025
+          "optical_area": 0.103
         }
       ],
       "BEARS": [
@@ -279,86 +279,87 @@
           "pair": "BE",
           "min_gap_px": 36.0,
           "overlap_px": 0,
-          "optical_area": 0.0982
+          "optical_area": 0.0981
         },
         {
           "pair": "EA",
-          "min_gap_px": 2.0,
+          "min_gap_px": 12.0,
           "overlap_px": 0,
-          "optical_area": 0.1481
+          "optical_area": 0.164
         },
         {
           "pair": "AR",
-          "min_gap_px": 31.0,
+          "min_gap_px": 32.0,
           "overlap_px": 0,
-          "optical_area": 0.1042
+          "optical_area": 0.1051
         },
         {
           "pair": "RS",
-          "min_gap_px": 17.0,
+          "min_gap_px": 18.0,
           "overlap_px": 0,
-          "optical_area": 0.1042
+          "optical_area": 0.104
         }
       ]
+    },
+    "min_gap_required_px": {
+      "CARDIAC": 6.026576376815624,
+      "BEARS": 8.219279919607725
     },
     "item_hits": []
   },
   "title_to_credit_scale": {
     "pass": true,
-    "ratio": 20.15,
-    "vs_role_words": 33.58
+    "ratio": 20.09,
+    "vs_role_words": 33.48
   },
   "no_sliver_shards": {
     "pass": true,
     "items": {
       "CARDIAC_navy": {
         "areas": [
-          14513,
-          15387,
-          19369,
-          33541,
-          38749,
-          49923,
-          53376,
-          60272
+          12153,
+          13708,
+          17614,
+          28574,
+          36922,
+          51144,
+          53873,
+          59759
         ],
-        "min": 14513,
+        "min": 12153,
         "need": 8000,
         "pass": true
       },
       "CARDIAC_knockout": {
         "areas": [
-          9645,
-          10343,
-          12065,
-          24270,
-          33966,
-          37885
+          8692,
+          8815,
+          13741,
+          25770,
+          38314,
+          41871
         ],
-        "min": 9645,
+        "min": 8692,
         "need": 8000,
         "pass": true
       },
       "orange_islands_in_ball": {
         "areas": [
-          1154,
-          2558,
-          4840,
-          144559,
-          256395,
-          307858
+          691,
+          1368,
+          2509,
+          5783,
+          668486
         ],
-        "min": 1154,
+        "min": 691,
         "need": 400,
         "pass": true
       },
       "trace_navy": {
         "areas": [
-          1269,
-          1723,
-          4671
+          4384
         ],
-        "min": 1269,
+        "min": 4384,
         "need": 400,
         "pass": true
       },
@@ -367,13 +368,13 @@
           20,
           20,
           24,
-          24,
-          50,
-          50,
+          25,
+          49,
+          49,
           101,
           104,
-          126,
-          116498
+          125,
+          136314
         ],
         "pass": true,
         "note": "letter counters of knocked-out tagline; not gated"
@@ -383,23 +384,32 @@
       }
     }
   },
+  "xor_edge_quality": {
+    "pass": true,
+    "min_cross_angle_deg": 46.2,
+    "need_angle": 24.0,
+    "tip_clearance_px": 98.4,
+    "need_tip": 40.0,
+    "uncut_letter_clearance_px": 79.8,
+    "search_score": 1.089
+  },
   "untouched_paper_40_50": {
     "pass": true,
-    "fraction": 0.4901
+    "fraction": 0.4908
   },
   "thumbnail_160_contrast": {
     "pass": true,
     "items": {
       "title_CARDIAC_navy": {
-        "ratio": 13.53,
+        "ratio": 13.43,
         "pass": 1.0
       },
       "title_CARDIAC_knockout": {
-        "ratio": 4.21,
+        "ratio": 4.18,
         "pass": 1.0
       },
       "title_BEARS": {
-        "ratio": 13.31,
+        "ratio": 13.43,
         "pass": 1.0
       }
     }
@@ -416,15 +426,15 @@
       -0.012,
       0.0198,
       -0.0008,
-      -0.0003
+      0.0042
     ],
     "credit_name_cap": 20.0,
     "credit_role_cap": 12.0,
-    "band_to_credits_gap": 64.5,
-    "title1_cap": 402.92150853231595,
-    "title2_cap": 551.3853237180366,
-    "base1": 1409.7176003480745,
-    "base2": 1995.351252291358,
+    "band_to_credits_gap": 50.0,
+    "title1_cap": 401.77175845437495,
+    "title2_cap": 547.9519946405151,
+    "base1": 1387.4768117295712,
+    "base2": 1969.5794058387082,
     "seed": 192025
   }
 }

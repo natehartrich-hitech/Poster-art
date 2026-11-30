@@ -16,9 +16,10 @@ def mask(path: skia.Path, w: int, h: int, aa: bool = True) -> np.ndarray:
 
 
 def stroke_to_fill(path: skia.Path, width: float, join=skia.Paint.kRound_Join,
-                   cap=skia.Paint.kRound_Cap) -> skia.Path:
+                   cap=skia.Paint.kRound_Cap, miter: float = 4.0) -> skia.Path:
     paint = skia.Paint(Style=skia.Paint.kStroke_Style, StrokeWidth=width,
-                       StrokeJoin=join, StrokeCap=cap, AntiAlias=True)
+                       StrokeJoin=join, StrokeCap=cap, StrokeMiter=miter,
+                       AntiAlias=True)
     out = skia.Path()
     paint.getFillPath(path, out)
     return out
