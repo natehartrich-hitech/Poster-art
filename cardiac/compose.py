@@ -25,13 +25,17 @@ BALL_TILT = -11.64         # degrees, right tip up: a ball in flight
 BALL_HALF_LEN = 706.3
 BALL_HALF_WID = 460.0
 TRACE_W = 22.0
-R_SPIKE = 620.0            # R-wave height above the flat line (local px)
+LACE_LIFT = 54.0           # lace + heartbeat sit this far above the ball's axis
+                           # (as a lace does in a 3/4 view); keeps >= 60 px of
+                           # orange between the lace and CARDIAC's letter tops
+R_SPIKE = 566.0            # R-wave height above the (lifted) flat line, local px
 S_DEPTH = 120.0            # S-wave trough below the flat line (local px)
 QRS_APEX = 24.0            # R-wave apex angle (deg). 22 px strokes overlap for
                            # w / (2 sin(apex/2)) below the apex: at 18 deg that
                            # is ~70 px, so the escaping peak read as a solid
                            # wedge; at 24 deg the peak shows as an inverted V.
-SEAM_INSET = 72.0          # the trace stops this far inside each tip
+SEAM_INSET = 72.0          # the trace stops this far inside the right tip
+SEAM_INSET_LEFT = 152.0    # ...and this far inside the left tip, clear of the C
 XOR_DEPTH = 0.726          # how far CARDIAC's cap height sinks into the ball.
 # Tilt / centre / length / depth were chosen together by a search
 # (geomcheck.score) maximising the worst normalised margin of: smallest cut
@@ -164,7 +168,7 @@ def ecg_local(x0=None, x1=None) -> skia.Path:
 
     The flat line runs through the lace stitches and stops SEAM_INSET short of
     both tips; only the R peak escapes the ball."""
-    x0 = -(BALL_HALF_LEN - SEAM_INSET) if x0 is None else x0
+    x0 = -(BALL_HALF_LEN - SEAM_INSET_LEFT) if x0 is None else x0
     x1 = (BALL_HALF_LEN - SEAM_INSET) if x1 is None else x1
     q, r, s_, j = qrs_points()
     p = skia.Path()
@@ -261,7 +265,7 @@ CAST = [
 CREW = [
     ("MUSIC BY", "r"), ("THE FAITHFUL", "N"),
     ("EDITED BY", "r"), ("THE TWO-MINUTE WARNING", "N"),
-    ("CASTING", "r"), ("THE DEPTH CHART", "N"),
+    ("CASTING BY", "r"), ("THE DEPTH CHART", "N"),
     ("WRITTEN BY", "r"), ("HAIL MARY", "N"),
     ("PRODUCED BY", "r"), ("THE FOURTH QUARTER", "N"),
     ("DIRECTED BY", "r"), ("BEN JOHNSON", "N"),
@@ -368,22 +372,24 @@ def build(xor_depth: float = XOR_DEPTH) -> Scene:
 
     M = ball_matrix()
     ball = ts.clean(transformed(football_local(), M))
+    ML = ball_matrix()                   # lace frame: lifted off the ball's axis
+    ML.preTranslate(0, -LACE_LIFT)
     # mitred joins keep the R peak and S trough sharp; ends stay round
-    trace = stroke_to_fill(transformed(ecg_local(), M), TRACE_W,
+    trace = stroke_to_fill(transformed(ecg_local(), ML), TRACE_W,
                            join=skia.Paint.kMiter_Join, miter=8.0)
-    plugs = transformed(wedge_plugs(ecg_sharp(), TRACE_W), M)
+    plugs = transformed(wedge_plugs(ecg_sharp(), TRACE_W), ML)
     trace = ts.clean(op(trace, plugs, UNION))
     # flat-cut the mitred R peak where it narrows to 3 px: a finer needle can't
     # be held by a stencil and rasterises as a detached speck. The peak's
     # bisector is screen-vertical, so the cut is a horizontal line on the sheet.
     half = np.deg2rad(QRS_APEX / 2)
     _, r_local, _, _ = qrs_points()
-    apex_y = M.mapXY(*r_local).y()
+    apex_y = ML.mapXY(*r_local).y()
     tip_y = apex_y - (TRACE_W / 2) / np.sin(half)
     keep = skia.Path()
     keep.addRect(skia.Rect(-5000, tip_y + 1.5 / np.tan(half), 5000, 5000))
     trace = op(trace, keep, INTERSECT)
-    stitches = transformed(stitches_local(), M)
+    stitches = transformed(stitches_local(), ML)
 
     left, right = float(MARGIN), float(W - MARGIN)
 

@@ -150,6 +150,12 @@ def run(sc: C.Scene, img: np.ndarray, inked: np.ndarray, out_dir: str) -> dict:
         "uncut_letter_clearance_px": round(xm["uncut_clearance"], 1),
         "search_score": round(geomcheck.score(xm), 3)}
 
+    # 7c. the lace/heartbeat knockouts keep a band of orange off the title
+    lace = mask(C.op(C.op(sc.trace, sc.stitches, C.UNION), sc.ball, C.INTERSECT), w, h) > 0.5
+    title_ko = mask(C.op(t1, sc.ball, C.INTERSECT), w, h) > 0.5
+    gap = float(ndimage.distance_transform_edt(~lace)[title_ko].min()) if title_ko.any() else 999.0
+    gates["lace_clear_of_title"] = {"pass": gap >= 60.0, "min_orange_px": round(gap, 1), "need": 60.0}
+
     # 8. untouched paper ------------------------------------------------------------
     white = float((inked < 0.01).mean())
     gates["untouched_paper_40_50"] = {"pass": 0.40 <= white <= 0.50, "fraction": round(white, 4)}
