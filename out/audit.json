@@ -350,7 +350,7 @@
           1749,
           2523,
           7724,
-          630901
+          634345
         ],
         "min": 611,
         "need": 400,
@@ -358,9 +358,9 @@
       },
       "trace_navy": {
         "areas": [
-          9534
+          9342
         ],
-        "min": 9534,
+        "min": 9342,
         "need": 400,
         "pass": true
       },
@@ -398,9 +398,14 @@
     "uncut_letter_clearance_px": 29.8,
     "search_score": 1.004
   },
+  "lace_clear_of_title": {
+    "pass": true,
+    "min_orange_px": 65.0,
+    "need": 60.0
+  },
   "untouched_paper_40_50": {
     "pass": true,
-    "fraction": 0.4891
+    "fraction": 0.4882
   },
   "thumbnail_160_contrast": {
     "pass": true,
@@ -431,7 +436,7 @@
       -0.012,
       0.0189,
       -0.0017,
-      0.0033
+      -0.005
     ],
     "credit_name_cap": 20.0,
     "credit_role_cap": 12.0,

@@ -19,7 +19,8 @@ A tilted orange football whose lace is an **ECG heartbeat**. One boolean rule
 drives the whole sheet: **on the ball, artwork becomes bare paper, and off it,
 artwork is navy**.
 
-* The trace and stitches are knocked out of the orange as paper. The R peak
+* The trace and stitches are knocked out of the orange as paper. They sit a
+  little above the ball's axis, the way a lace does in a 3/4 view. The R peak
   breaks through the top of the ball and turns navy as it escapes.
 * The word **CARDIAC** straddles the ball's lower edge under the same rule:
   navy below the edge, paper cut out of orange above it.
@@ -31,7 +32,7 @@ halftone is knocked out around navy. So there is no overprint and nothing to
 trap. One honest caveat: the ball's lower arc is drawn by the orange screen
 between letters and by the navy screen inside them. A misregistered pull would
 step the arc by the registration error, which stays under 1 px at this scale
-for a ±0.25 mm register.
+for a ±0.25 mm register. Print orange first and register navy to it.
 
 See [DESIGN.md](DESIGN.md) for the Stage 1 lock (stock, inks, structural idea).
 
@@ -63,8 +64,9 @@ constraints:
 | letter to ball tip | 36 px | 39.5 px |
 | uncut letter to ball | 24 px | 29.8 px |
 | ball tips inside the trim | 60 px | ~105 px |
+| orange between the lace/heartbeat and CARDIAC | 60 px | 65 px |
 
-These constraints came out of two blind art-direction reviews. The first
+These constraints came out of the blind art-direction reviews. The first
 review caught edges reading as lost at near-tangent crossings. The second
 caught the arc grazing a counter apex, passing 10 px from a corner, and
 leaving a 12–14 px neck over the C's counter. I first set the arc and tip
@@ -79,6 +81,21 @@ The R peak has a 24° mitred apex whose legs are symmetric about the
 ball frame lands with one leg plumb and reads as a pennant. The mitre point is
 flat-cut where it narrows to 3 px, and acute stroke joins are plugged until
 6 px wide, so no detail is finer than a stencil can hold.
+
+### Known trade-offs
+
+A third blind review asked for two more composition refinements. Each is
+reasonable on its own, but neither can be met together with the brief's
+8,000 px shard rule:
+
+* **Both ball tips exactly on the type measure.** The left tip sits about
+  15 px inside the measure instead.
+* **The final C either cut decisively or at least 80 px clear of the arc.**
+  It clears the arc by 30 px, above the 24 px gate.
+
+Three independent climbs with those constraints added topped out at a score
+of 0.55–0.58 (1.0 means feasible). I kept the brief's rule and left these two
+open.
 
 ### Billing block
 
@@ -100,6 +117,7 @@ even. Crew credits other than the director are jokes.
 | Title : credit scale | ≥ 3.5 : 1 |
 | Sliver shards | cut letter pieces ≥ 8,000 px; ball islands and trace pieces ≥ 400 px |
 | XOR edge quality | crossings ≥ 24° and ≥ 25 px from outline corners; arc ≥ 16 px from outlines away from crossings; letters ≥ 36 px from the tips; uncut letters ≥ 24 px from the ball |
+| Lace clear of title | ≥ 60 px of orange between the lace/heartbeat knockouts and CARDIAC |
 | Untouched paper | 40–50 % |
 | 160 px thumbnail | title contrast holds after downsampling |
 
