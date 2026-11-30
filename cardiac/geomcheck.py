@@ -76,6 +76,64 @@ def cut_thin_parts(ball_m: np.ndarray, glyph_m: np.ndarray, r: float = 10.0,
     return sorted(_components(cut), reverse=True)
 
 
+def contour_corners(path: skia.Path, min_turn_deg: float = 35.0) -> list:
+    """Sharp vertices of an outline: on-curve joins where the tangent turns
+    by more than ``min_turn_deg`` (stem corners, counter apexes, terminals)."""
+    V = skia.Path.Verb
+    corners, segs = [], []
+
+    def flush():
+        n = len(segs)
+        for i in range(n):
+            (p_end, t_in), (p_start, t_out) = segs[i][1], segs[(i + 1) % n][0]
+            cr = t_in[0] * t_out[1] - t_in[1] * t_out[0]
+            a = np.degrees(np.arctan2(cr, np.dot(t_in, t_out)))
+            if abs(a) > min_turn_deg:
+                corners.append(tuple(p_end))
+        segs.clear()
+
+    def tan(a, b, c=None):
+        d = np.array(b) - np.array(a)
+        if np.hypot(*d) < 1e-6 and c is not None:
+            d = np.array(c) - np.array(a)
+        n = np.hypot(*d)
+        return d / n if n > 1e-9 else None
+
+    it = skia.Path.Iter(path, False)
+    while True:
+        verb, pts = it.next()
+        if verb == V.kDone_Verb:
+            break
+        if verb == V.kMove_Verb:
+            if segs:
+                flush()
+            continue
+        if verb == V.kClose_Verb:
+            if segs:
+                flush()
+            continue
+        P = [(q.x(), q.y()) for q in pts]
+        t0 = tan(P[0], P[1], P[-1])
+        t1 = tan(P[-2], P[-1], None) if len(P) > 2 else t0
+        if len(P) > 2 and t1 is None:
+            t1 = tan(P[-3], P[-1])
+        if t0 is None or t1 is None:
+            continue
+        segs.append(((P[0], t0), (P[-1], t1)))
+    if segs:
+        flush()
+    return corners
+
+
+def crossing_points(ball_m, glyph_m, sigma: float = 2.0):
+    b = ndimage.gaussian_filter(ball_m.astype(np.float32), sigma)
+    g = ndimage.gaussian_filter(glyph_m.astype(np.float32), sigma)
+    both = (np.abs(b - 0.5) < 0.22) & (np.abs(g - 0.5) < 0.22)
+    lab, n = ndimage.label(ndimage.binary_dilation(both, iterations=2))
+    return [ndimage.center_of_mass(both & (lab == i)) for i in range(1, n + 1)
+            if (both & (lab == i)).sum() >= 3]
+
+
 def xor_metrics(ball: skia.Path, glyph_paths: list, tips: list, w: int, h: int,
                 band: tuple[int, int] | None = None) -> dict:
     """Metrics for the ball/title XOR. ``band`` limits rasterisation rows."""
@@ -119,14 +177,32 @@ def xor_metrics(ball: skia.Path, glyph_paths: list, tips: list, w: int, h: int,
             d = np.hypot(xs - tx, ys + y0 - ty).min()
             tip_clear = min(tip_clear, float(d))
         per_letter.append((len(inside), len(outside)))
-    thin = cut_thin_parts(bm, all_g)
+    # (a) crossings must keep clear of sharp outline corners and counter apexes
+    xings = crossing_points(bm, all_g)                       # (row, col) in band
+    corners = [c for gp in glyph_paths for c in contour_corners(gp)]
+    corner_clear = 999.0
+    for (cy_, cx_) in xings:
+        for (qx, qy) in corners:
+            corner_clear = min(corner_clear, float(np.hypot(cx_ - qx, cy_ + y0 - qy)))
+    # (b) away from crossings, the arc must not run close to any letter outline
+    arc = bm ^ ndimage.binary_erosion(bm)
+    contour = all_g ^ ndimage.binary_erosion(all_g)
+    d_contour = ndimage.distance_transform_edt(~contour)
+    yy, xx = np.nonzero(arc)
+    gys, gxs = np.nonzero(all_g)
+    keep = (xx >= gxs.min() - 12) & (xx <= gxs.max() + 12) & (yy >= gys.min() - 60) & (yy <= gys.max())
+    for (cy_, cx_) in xings:
+        keep &= np.hypot(xx - cx_, yy - cy_) > ARC_XING_EXCLUSION
+    arc_clear = float(d_contour[yy[keep], xx[keep]].min()) if keep.any() else 999.0
     return {"worst_piece": worst_piece, "min_island": min_island,
-            "cut_thin_max": thin[0] if thin else 0, "cut_thin_parts": thin[:6],
+            "corner_clearance": round(corner_clear, 1), "arc_clearance": round(arc_clear, 1),
             "min_cross_angle": round(min_angle, 1), "uncut_clearance": uncut_clear,
             "tip_clearance": round(tip_clear, 1), "per_letter": per_letter}
 
 
-THIN_LIMIT = 200  # px; a clean 45-60 deg crossing leaves ~100-160 px of acute wedge
+ARC_XING_EXCLUSION = 30.0   # px around each crossing where the arc may approach
+CORNER_MIN = 25.0           # px from a crossing to any outline corner / counter apex
+ARC_MIN = 18.0              # px the arc keeps from letter outlines away from crossings
 
 
 def score(m: dict) -> float:
@@ -134,4 +210,4 @@ def score(m: dict) -> float:
     return min(m["worst_piece"] / 8000.0, m["min_island"] / 400.0,
                m["min_cross_angle"] / 24.0, m["uncut_clearance"] / 24.0,
                m["tip_clearance"] / 40.0,
-               THIN_LIMIT / max(m["cut_thin_max"], 1))
+               m["corner_clearance"] / CORNER_MIN, m["arc_clearance"] / ARC_MIN)
