@@ -26,9 +26,12 @@ artwork is navy**.
 * The orange band under **BEARS** carries the tagline the same way.
 * Orange AM halftone pulse waves radiate from the silhouette.
 
-Because navy and orange only ever meet with paper between them, the
-separations tolerate misregistration. A shift just moves a navy/paper boundary
-inside a letter, so no trap is needed.
+Navy and orange never overlap: paper always sits between them, and the
+halftone is knocked out around navy. So there is no overprint and nothing to
+trap. One honest caveat: the ball's lower arc is drawn by the orange screen
+between letters and by the navy screen inside them. A misregistered pull would
+step the arc by the registration error, which stays under 1 px at this scale
+for a ±0.25 mm register.
 
 See [DESIGN.md](DESIGN.md) for the Stage 1 lock (stock, inks, structural idea).
 

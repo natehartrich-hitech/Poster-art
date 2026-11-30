@@ -18,7 +18,9 @@ left as untouched paper (measured per pixel by `audit.py`).
 Both inks are calibrated as Beer–Lambert optical densities against the paper,
 so the printed result lands inside `[16, 246]` reflectance. The two inks never
 overlap. The XOR design keeps bare paper between navy and orange, and the
-halftone is knocked out around navy, so the separations need no trap.
+halftone is knocked out around navy, so the separations need no trap. The
+ball's lower arc is drawn by the orange screen between letters and by the
+navy screen inside them, so it needs tight register (≤ 0.25 mm).
 
 ## 3. The one structural idea — "the edge of the ball flips polarity"
 

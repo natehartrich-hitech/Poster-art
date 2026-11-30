@@ -25,11 +25,12 @@ BALL_TILT = -11.6          # degrees, right tip up: a ball in flight
 BALL_HALF_LEN = 722.0      # 896/1444 = 0.62, a regulation ball is ~0.61
 BALL_HALF_WID = 448.0
 TRACE_W = 22.0
-R_SPIKE = 530.0            # R-wave height above the flat line (local px)
+R_SPIKE = 560.0            # R-wave height above the flat line (local px)
 S_DEPTH = 120.0            # S-wave trough below the flat line (local px)
-QRS_APEX = 18.0            # R-wave apex angle (deg). At ~6 deg the two strokes
-                           # fuse into one "skewer" above the ball; ~20 deg
-                           # keeps a legible mitred peak (an inverted V).
+QRS_APEX = 24.0            # R-wave apex angle (deg). 22 px strokes overlap for
+                           # w / (2 sin(apex/2)) below the apex: at 18 deg that
+                           # is ~70 px, so the escaping peak read as a solid
+                           # wedge; at 24 deg the peak shows as an inverted V.
 SEAM_INSET = 72.0          # the trace stops this far inside each tip
 XOR_DEPTH = 0.618          # how far CARDIAC's cap height sinks into the ball.
 # Tilt / centre / length / depth were chosen together by a search

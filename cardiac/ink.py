@@ -63,7 +63,7 @@ def rough_edges(cov: np.ndarray, rng: np.random.Generator, amount: float = 0.22)
     return np.clip(cov + amount * edge * n, 0.0, 1.0)
 
 
-def deposit(paper_rgb, height, light, layers, seed: int):
+def deposit(paper_rgb, height, light, layers, seed: int, albedo=None):
     """Subtractive Beer-Lambert stack.
 
     layers: list of (coverage[h,w], od[3]) printed in order.
@@ -81,13 +81,16 @@ def deposit(paper_rgb, height, light, layers, seed: int):
     inked = np.zeros((h, w), np.float32)
     for i, (cov, od) in enumerate(layers):
         cov = rough_edges(cov, rng)
-        film = 1.0 + 0.035 * tooth - 0.07 * valley + 0.02 * peak
+        film = 1.0 + 0.035 * tooth - 0.05 * valley + 0.02 * peak
         trans = np.exp(-np.asarray(od)[None, None, :] * film[..., None])
         c = cov[..., None].astype(np.float64)
         R = R_MIN + (R - R_MIN) * ((1.0 - c) + c * trans)
         inked = np.maximum(inked, cov)
-    # raking light acts on the whole surface; an ink film flattens the tooth
-    shade = 1.0 + (light - 1.0) * (1.0 - 0.72 * inked)
+    # raking light acts on the whole surface; a screen-ink film largely
+    # flattens the tooth, so solid ink shows only a trace of the paper
+    shade = 1.0 + (light - 1.0) * (1.0 - 0.85 * inked)
+    if albedo is not None:  # cotton flecks: hidden under opaque ink
+        shade = shade * (1.0 - (1.0 - albedo) * (1.0 - inked))
     R = R * shade[..., None]
     return R, inked
 

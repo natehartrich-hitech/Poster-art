@@ -45,6 +45,37 @@ def crossing_angles(ball_m: np.ndarray, glyph_m: np.ndarray, sigma: float = 2.0)
     return out
 
 
+def _opening(m: np.ndarray, r: float) -> np.ndarray:
+    """Morphological opening by a disk of radius r, via two distance transforms."""
+    core = ndimage.distance_transform_edt(m) > r
+    return ndimage.distance_transform_edt(~core) <= r
+
+
+def _thin(m: np.ndarray, r: float) -> np.ndarray:
+    """Parts of a region too narrow to hold a disk of radius r."""
+    return m & ~_opening(m, r)
+
+
+def cut_thin_parts(ball_m: np.ndarray, glyph_m: np.ndarray, r: float = 10.0,
+                   near: int = 36) -> list:
+    """Areas of thin necks/wedges *created by the cut*: regions of the four XOR
+    zones (knockout, navy, orange, paper) that cannot hold a disk of radius r,
+    excluding narrowness the letters or the ball already had on their own, and
+    only near where both outlines run. Catches what an angle test misses: an
+    edge passing close to a counter (neck) or just shy of a corner (wedge)."""
+    zones = [glyph_m & ball_m, glyph_m & ~ball_m, ball_m & ~glyph_m, ~ball_m & ~glyph_m]
+    thin = np.zeros_like(ball_m)
+    for z in zones:
+        thin |= _thin(z, r)
+    inherent = _thin(glyph_m, r) | _thin(~glyph_m, r) | _thin(ball_m, r) | _thin(~ball_m, r)
+    edge_b = ball_m ^ ndimage.binary_erosion(ball_m)
+    edge_g = glyph_m ^ ndimage.binary_erosion(glyph_m)
+    near_b = ndimage.distance_transform_edt(~edge_b) <= near
+    near_g = ndimage.distance_transform_edt(~edge_g) <= near
+    cut = thin & ~inherent & near_b & near_g
+    return sorted(_components(cut), reverse=True)
+
+
 def xor_metrics(ball: skia.Path, glyph_paths: list, tips: list, w: int, h: int,
                 band: tuple[int, int] | None = None) -> dict:
     """Metrics for the ball/title XOR. ``band`` limits rasterisation rows."""
@@ -60,11 +91,13 @@ def xor_metrics(ball: skia.Path, glyph_paths: list, tips: list, w: int, h: int,
 
     bm = r(ball) > 0.5
     dist_ball = ndimage.distance_transform_edt(~bm)
+    all_g = np.zeros_like(bm)
     worst_piece, min_island, min_angle = 10 ** 9, 10 ** 9, 90.0
     uncut_clear, tip_clear = 10 ** 9, 10 ** 9
     per_letter = []
     for gp in glyph_paths:
         gm = r(gp) > 0.5
+        all_g |= gm
         inside = _components(gm & bm)
         outside = _components(gm & ~bm)
         if inside and outside:
@@ -86,13 +119,19 @@ def xor_metrics(ball: skia.Path, glyph_paths: list, tips: list, w: int, h: int,
             d = np.hypot(xs - tx, ys + y0 - ty).min()
             tip_clear = min(tip_clear, float(d))
         per_letter.append((len(inside), len(outside)))
+    thin = cut_thin_parts(bm, all_g)
     return {"worst_piece": worst_piece, "min_island": min_island,
+            "cut_thin_max": thin[0] if thin else 0, "cut_thin_parts": thin[:6],
             "min_cross_angle": round(min_angle, 1), "uncut_clearance": uncut_clear,
             "tip_clearance": round(tip_clear, 1), "per_letter": per_letter}
+
+
+THIN_LIMIT = 200  # px; a clean 45-60 deg crossing leaves ~100-160 px of acute wedge
 
 
 def score(m: dict) -> float:
     """Worst normalised margin across all XOR constraints (>= 1 passes)."""
     return min(m["worst_piece"] / 8000.0, m["min_island"] / 400.0,
                m["min_cross_angle"] / 24.0, m["uncut_clearance"] / 24.0,
-               m["tip_clearance"] / 40.0)
+               m["tip_clearance"] / 40.0,
+               THIN_LIMIT / max(m["cut_thin_max"], 1))

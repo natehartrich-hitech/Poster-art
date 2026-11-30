@@ -22,7 +22,7 @@ from cardiac.halftone import am_screen, quintic
 from cardiac.ink import deposit, optical_density, to_uint8
 from cardiac.kerning import pair_report, strip
 from cardiac.raster import mask
-from cardiac.substrate import paper_height, raking_light
+from cardiac.substrate import flecks, paper_height, raking_light
 
 SEED = 19_2025          # every generator derives from this
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
@@ -97,7 +97,8 @@ def main():
     light = raking_light(hgt)
     od_o = optical_density(C.ORANGE, C.PAPER)
     od_n = optical_density(C.NAVY, C.PAPER)
-    pre, inked = deposit(C.PAPER, hgt, light, [(orange, od_o), (navy, od_n)], SEED + 1)
+    pre, inked = deposit(C.PAPER, hgt, light, [(orange, od_o), (navy, od_n)], SEED + 1,
+                         albedo=flecks(h, w, SEED + 2))
     img = to_uint8(pre)
     Image.fromarray(img).save(os.path.join(OUT, f"{args.name}.png"), optimize=True)
     print(f"render {time.time() - t0:.1f}s")

@@ -143,8 +143,11 @@ def run(sc: C.Scene, img: np.ndarray, inked: np.ndarray, out_dir: str) -> dict:
     xm = geomcheck.xor_metrics(sc.ball, [g.path for g in sc.title1], C.ball_tips(), w, h)
     gates["xor_edge_quality"] = {
         "pass": xm["min_cross_angle"] >= 24.0 and xm["tip_clearance"] >= 40.0
-                and xm["uncut_clearance"] >= 24.0,
+                and xm["uncut_clearance"] >= 24.0
+                and xm["cut_thin_max"] <= geomcheck.THIN_LIMIT,
         "min_cross_angle_deg": xm["min_cross_angle"], "need_angle": 24.0,
+        "largest_cut_thin_part_px": xm["cut_thin_max"], "thin_limit_px": geomcheck.THIN_LIMIT,
+        "cut_thin_parts_px": xm["cut_thin_parts"],
         "tip_clearance_px": xm["tip_clearance"], "need_tip": 40.0,
         "uncut_letter_clearance_px": round(xm["uncut_clearance"], 1),
         "search_score": round(geomcheck.score(xm), 3)}
