@@ -326,11 +326,15 @@ def measured_roughness_per_gen(x: np.ndarray, normalise: bool = False) -> np.nda
 
 
 def per_beat(r_gen: np.ndarray) -> np.ndarray:
-    return r_gen.reshape(-1, C.BEAT_GENS).mean(axis=1)
+    """Means over whole beats (a trailing partial beat, the final ringing downbeat, is dropped)."""
+    n = len(r_gen) // C.BEAT_GENS * C.BEAT_GENS
+    return r_gen[:n].reshape(-1, C.BEAT_GENS).mean(axis=1)
 
 
 def per_bar(r_gen: np.ndarray) -> np.ndarray:
-    return r_gen.reshape(-1, C.BAR_GENS).mean(axis=1)
+    """Means over whole bars (a trailing partial bar is dropped)."""
+    n = len(r_gen) // C.BAR_GENS * C.BAR_GENS
+    return r_gen[:n].reshape(-1, C.BAR_GENS).mean(axis=1)
 
 
 # ------------------------------------------------------------------ alias / inharmonic energy

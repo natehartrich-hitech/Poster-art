@@ -1,6 +1,6 @@
 # TRAGIC AFTERMATH — algorithmic composition in pure Python
 
-This is a 73-second piece, rendered as 48 kHz / 24-bit stereo:
+This is a 74-second piece, rendered as 48 kHz / 24-bit stereo:
 **[`out/tragic_aftermath.wav`](out/tragic_aftermath.wav)**. A steady world is
 broken by one small, unexpected event. Chaos follows, then an aftermath, then a
 new equilibrium that is not the old one.
@@ -61,23 +61,23 @@ room, master, gates, and a log of every change made after the lock and why.
 
 | gate | result | limit |
 |---|---|---|
-| determinism | 2 separate-process renders (different `PYTHONHASHSEED`) → identical SHA-256 `819a91e0…` | identical |
-| duration | 73.15 s | 60–120 s |
+| determinism | 2 separate-process renders (different `PYTHONHASHSEED`) → identical SHA-256 `12b7c5db…` | identical |
+| duration | 74.10 s | 60–120 s |
 | loudness | −16.01 LUFS | −16 ± 1 |
-| true peak | −1.40 dBTP (sample peak −1.41 dBFS; no full-scale code) | ≤ −1.0 dBTP |
-| DC | 6.6e-6 | < 1e-4 |
-| clicks | worst 4.6× on the master; 0 flags on the master or any stem | ≤ 6× outside [−2, +10] ms of onsets |
+| true peak | −1.41 dBTP (sample peak −1.41 dBFS; no full-scale code) | ≤ −1.0 dBTP |
+| DC | 6.4e-6 | < 1e-4 |
+| clicks | worst 4.6× on the master; 0 flags on the master or any stem (bass stem 5.8× at worst) | ≤ 6× outside [−2, +10] ms of onsets |
 | alias / inharmonic | ≥ 75.9 dB (bars), 87.3 (pad), 88.7 (bass) | ≥ 50 dB |
-| pitch (YIN) | worst 0.15 cents across every pitch of every voice; 0.0002 cents across all 50 bass notes in the stem | ≤ 3 cents |
-| onsets | worst 0.99 ms (bars 0.71, pad 0.99, bass 0.58) over all 310 onsets | ≤ 2 ms |
+| pitch (YIN) | worst 0.15 cents across every pitch of every voice; 0.0002 cents across all 51 bass notes in the stem | ≤ 3 cents |
+| onsets | worst 0.99 ms (bars 0.71, pad 0.99, bass 0.58) over all 313 onsets | ≤ 2 ms |
 | roughness vs plan | Spearman ρ 0.93 (dry mix), 0.98 (master), 0.95 (score model); S2 > S3 > S4 > S1; steady bars repeat | ρ ≥ 0.75 |
-| mono fold-down | −1.27 dB | ≤ 3 dB loss |
-| reverb tail | below −60 dBFS from 71.8 s; file ends at 73.15 s | before the end |
+| mono fold-down | −1.26 dB | ≤ 3 dB loss |
+| reverb tail | below −60 dBFS from 72.3 s; the last 50 ms peak at −98 dBFS; file ends at 74.1 s | before the end |
 | fragments, envelopes, band limits, RT60 | none; 5 ms attacks, quintic C2; bars < 17.9 kHz, pad < 6 kHz; RT60 within 12 % | — |
 
-The master needs 4.5 dB of maximum gain reduction from the soft limiter, on
-0.04 % of samples. Sections measure S1 −19.7, S2 −12.9, S3 −15.2 and S4
-−19.2 LUFS.
+The soft limiter runs 4× oversampled. It applies at most 4.5 dB of gain
+reduction, on 0.04 % of samples. Sections measure S1 −19.7, S2 −12.9, S3 −15.2
+and S4 −19.3 LUFS.
 
 ![spectrogram](out/plots/spectrogram.png)
 ![piano roll](out/plots/piano_roll.png)
@@ -115,4 +115,39 @@ The master needs 4.5 dB of maximum gain reduction from the soft limiter, on
 ## Blind review
 
 The plots and the report (with the file name stripped) were given to a
-reviewer that had not seen the code or the idea.
+reviewer that had not seen the code or the idea. This happened twice, each time
+with a fresh reviewer.
+
+- **Round 1.** The reviewer named the process exactly. It decoded the piano
+  roll into a grid and found Rule 193 on a 12-cell ring, with 2 147 of 2 148
+  cell updates fitting. The single exception was the one-cell flip. It also
+  found the 35-generation transient, the second period-9 cycle, the pad as
+  G ∧ G₋₉ ∧ G₋₁₈, the bass as the lowest live cell per beat, and velocity
+  following novelty.
+  - Its main defects: monotony; an ending that faded to nothing followed by
+    7 s of dead air; low-end smear; a skipped determinism check counted as a
+    pass.
+  - Fixes: the event moved to the same cycle phase two bars earlier, giving an
+    identical trajectory and 17 bars instead of 20. A ring-out ending replaced
+    the fade to nothing, the low-band RT60 was shortened, the pad partials were
+    tapered, and the audit was made stricter.
+- **Round 2.** The reviewer again named the process exactly ("rule 193 … no
+  conflicts"), including the flip at generation 40 and the ×0.88 decay.
+  - Its main defects: the roughness gate passing on level rather than harmony;
+    the loops; the comma clashes; an ending on the weakest eighth; broadband
+    streaks at the loudest moments.
+  - Fixes: the piece now ends on a downbeat with the bass rule re-applied, and
+    the low-band RT60 is shorter.
+  - The streaks were measured and are the bars' high modes, not limiting. The
+    limiter was oversampled anyway.
+
+[DESIGN.md](DESIGN.md#changes-made-after-the-lock-and-why) lists every finding
+and either the change made or why it stands. The findings that stand are
+musical choices, not gate failures:
+
+- **Repetition.** The two equilibria are literal 9-generation loops, about 75 %
+  of the score.
+- **Roughness.** The tension curve is carried by level and brightness, not by
+  interval roughness.
+- **Tuning.** The comma-shifted octaves and the F/F♯ and C/C♯ cross-relations
+  come from the lattice.

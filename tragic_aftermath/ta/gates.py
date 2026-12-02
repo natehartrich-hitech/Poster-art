@@ -121,7 +121,9 @@ def roughness(notes, dry, master_y, gains, fade, sections) -> tuple[dict, dict]:
     order_ok = all(sec[a] > sec[b] for a, b in zip(SECTION_ORDER, SECTION_ORDER[1:]))
     # repetition: within the old equilibrium (bars 2-6) and the settled new one (bars 15-18),
     # no beat may exceed the median of its own beat position across those bars by > 50 %
-    beats = A.per_beat(r_dry).reshape(C.N_GENS // C.BAR_GENS, C.BAR_GENS // C.BEAT_GENS)
+    nbar = C.N_GENS // C.BAR_GENS
+    beats = A.per_beat(r_dry)[:nbar * C.BAR_GENS // C.BEAT_GENS].reshape(
+        nbar, C.BAR_GENS // C.BEAT_GENS)
     rep = {}
     for name, (b0, b1) in steady_bars(sections).items():
         blk = beats[b0:b1]

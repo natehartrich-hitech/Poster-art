@@ -1,6 +1,6 @@
 # TRAGIC AFTERMATH — composition lock (Stage 1)
 
-A deterministic 48 kHz / 24-bit stereo WAV of 73.15 s. Every sound is computed
+A deterministic 48 kHz / 24-bit stereo WAV of 74.1 s. Every sound is computed
 from arithmetic: no samples, sound fonts, MIDI, recordings, downloaded impulse
 responses or trained models. Every random generator is seeded from `SEED`.
 These three decisions were fixed before any synthesis code was written.
@@ -41,10 +41,10 @@ which spans D3 to E6. The bass sounds the cell's pitch moved into
 * Generation *t* starts at sample `14 400 + 21 600·t`. Every onset and note end
   is an integer computed from this formula. No time is accumulated in floating
   point.
-* The piece has 153 generations (17 bars). Notes still sounding at the last
-  generation ring out for 3 s, then a further 1 s of tail. The file is
-  3 511 200 samples, 73.15 s. (The lock originally said 180 generations; see
-  the change log at the end.)
+* The piece has 154 generations: 17 bars and the downbeat of an 18th. Notes
+  still sounding at that last generation ring out for 3 s, followed by a
+  further 1.5 s of tail. The file is 3 556 800 samples, 74.1 s. (The lock
+  originally said 180 generations; see the change log at the end.)
 
 ## 2. Voice budget: three voices, one synthesis method each
 
@@ -128,15 +128,16 @@ aftermath) once the world starts repeating itself again.
 | S1 equilibrium A | 0–39 | 1 – 5.4 |
 | S2 chaos | 40–74 | 5.4 – 9.3 |
 | S3 aftermath | 75–101 (until I < 0.1) | 9.3 – 12.3 |
-| S4 new equilibrium B | 102–152, then the ring and tail | 12.3 – 17 |
+| S4 new equilibrium B | 102–153, then the ring and tail | 12.3 – 18.1 |
 
 The dry mix fades in over bar 1, joining a world already in motion. Over bars
-16–17 it fades to −12 dB; both fades are quintic. The notes still sounding at
-the last generation are then left to ring for 3 s (quintic release) instead of
-being damped. The process sets that final sonority, which is the same on the
-last eighth of every bar of B: D4 with F♯6, A6⁺ and C♯7, the pad an octave
-lower, over the bass's F2. Both thirds of D are present. The new equilibrium is
-not the old home.
+16–17 it fades to −12 dB; both fades are quintic. The piece stops on the next
+downbeat, generation 153. Every note sounding there rings for 3 s (quintic
+release) instead of being damped. The process sets that final sonority, which
+is the same on every downbeat of B: A4, C5, E5, G5 and B5, with A6⁺ and C♯7
+above, the pad an octave lower, and the bass on A2. It is A minor with both
+thirds of A, and its upper A is a comma sharp. The new equilibrium is not the
+old home.
 
 ### Planned tension curve (checked against measured roughness)
 
@@ -164,11 +165,10 @@ repeat bar to bar, so it cannot spike at random.
 
   | band (Hz) | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k |
   |---|---|---|---|---|---|---|---|---|---|
-  | RT60 (s) | 2.2 | 2.4 | 2.5 | 2.5 | 2.4 | 2.0 | 1.5 | 1.0 | 0.6 |
+  | RT60 (s) | 1.6 | 1.9 | 2.2 | 2.4 | 2.4 | 2.0 | 1.5 | 1.0 | 0.6 |
 
-  Mid-band RT60 (500 Hz–1 kHz) is about 2.45 s. The low end is deliberately not
-  longer than the mids, so the bass line (a new note every 1.35 s) does not
-  smear. The IR is applied by FFT convolution.
+  Mid-band RT60 (500 Hz–1 kHz) is 2.4 s. The low end is deliberately shorter
+  than the mids, so the bass line (a new note every 1.35 s) does not smear. The IR is applied by FFT convolution.
 * **Noise floor**: three seeded noise bands (30–150 Hz rumble, 150 Hz–3 kHz air,
   3–12 kHz hiss), mixed to about −80 dBFS RMS in the master. It fades in over
   0.5 s and out over the final 2 s, with the quintic.
@@ -186,7 +186,9 @@ repeat bar to bar, so it cannot spike at random.
   400 ms blocks with 75 % overlap, a −70 LUFS absolute gate and a −10 LU
   relative gate. The pre-gain is iterated until the *limited* master reads
   −16.00 LUFS.
-* **Limiter**: a C1 soft clipper. It is linear up to 0.70. Above that,
+* **Limiter**: a C1 soft clipper, applied at 4× the sample rate (Kaiser
+  polyphase up and down) so its harmonics cannot alias. It is linear up to
+  0.70. Above that,
   y = 0.70 + 0.15·tanh((|x| − 0.70)/0.15), which never reaches 0.85
   (−1.41 dBFS). If the 4× true peak exceeds −1.05 dBTP, the ceiling is lowered
   and the loop repeats.
@@ -239,13 +241,15 @@ period-9 cycle, and all three readouts), its findings were acted on as follows:
    moved from generation 58 to generation 40. That is the same phase of the
    9-cycle A, so the trajectory after it is identical, shifted 18 generations
    earlier (verified state by state). The piece became 17 bars instead of 20:
-   two fewer bars of A and one fewer settled bar of B. A literal pitch loop
+   two fewer bars of A and one fewer settled bar of B (and one added downbeat;
+   see item 10). A literal pitch loop
    (counting from lock-in, velocity aside) now covers 13.1 of 17 bars, about
    53 s of 69 s, down from 15.4 of 20 bars, about 62 s of 81 s. This is a
    modest gain. The loops are the equilibria, and the 9-generation cycle and the
    35-generation transient are what the automaton gives. The fade-out
    stops at −12 dB, the final sonority rings for 3 s, and the tail is 4 s.
-6. **Low-end smear.** The 63/125 Hz RT60 dropped from 3.2/3.0 s to 2.2/2.4 s.
+6. **Low-end smear.** The 63/125 Hz RT60 dropped from 3.2/3.0 s to 2.2/2.4 s
+   (and later to 1.6/1.9 s; see item 11).
 7. **Hard shelf at 6 kHz.** Pad partials now taper from 4 kHz.
 8. **Audit integrity.** A skipped determinism check now reports `pass: null`,
    and `all_pass` is false until every gate has actually run. The committed
@@ -266,3 +270,34 @@ These findings were not changed, and are reported as they stand:
   equilibria, because the pad (comma-octave doublings) drops out of it. The
   gated measure is Sethares/Plomp–Levelt roughness, which by definition
   includes amplitude.
+
+The second blind review, with a fresh reviewer, again recovered the process
+exactly: Rule 193 with zero conflicts, one flip at generation 40, both 9-cycles,
+the three readouts, and the decay by ×0.88. Its findings were acted on as
+follows:
+
+10. **The ending started on the weakest eighth of the bar, and the bass rule
+    was not re-applied** (F2 held under F♯). The piece now stops on the next
+    downbeat (generation 153), where the bass rule gives A2 under the B cycle's
+    downbeat chord.
+11. **Low band never clears.** The 63/125/250 Hz RT60 is now 1.6/1.9/2.2 s.
+12. **Broadband streaks to 20 kHz at the two loudest moments.** These were
+    measured, not assumed. Above 12 kHz the unlimited mix and the master have
+    the same energy (−50.4 and −48.4 dBFS in the two windows). The limiter's
+    own error there is 18 dB lower. The streaks are the bars' 4th and 10th
+    modes struck at full velocity, not clipping. The clipper still now runs 4×
+    oversampled, so it cannot alias.
+
+These findings are acknowledged and not changed:
+
+* The roughness gate is carried by level (see above).
+* About 75 % of the score is the two exact loops, by design.
+* The comma and chromatic clashes are part of the lattice.
+* The pad is a subset of the bars: it is the "what persisted" readout.
+* The mid-beat event: generation 40 is where the flip lands.
+* The fade-in over bar 1.
+* The bass stem's click ratio of 5.84 against 6, after its saw resets are
+  excused. The master's worst is 4.62.
+* The alias probes' 148 dB values for bin-aligned pitches, where non-aligned
+  pitches floor at about 87 dB from window leakage. Every voice clears 50 dB by
+  25 dB or more either way.

@@ -12,8 +12,8 @@ GEN = 21_600              # samples per CA generation = one eighth note (0.45 s)
 BEAT_GENS = 3             # 9/8 = 3 + 3 + 3
 BAR_GENS = 9
 LEAD_IN = 14_400          # samples before generation 0 (0.30 s)
-N_GENS = 153              # 17 bars
-TAIL = 192_000            # 4.0 s after the last generation (final ring 3 s + 1 s)
+N_GENS = 154              # 17 bars and the downbeat of the 18th, which rings
+TAIL = 216_000            # 4.5 s after the last generation (final ring 3 s + 1.5 s)
 N_SAMPLES = LEAD_IN + N_GENS * GEN + TAIL
 
 
@@ -80,7 +80,7 @@ TENSION_PLAN = (0.05, 0.15, 0.15, 0.15, 0.55, 1.0, 1.0, 1.0, 0.85,
 
 # ---------------------------------------------------------------- room
 RT60_BANDS_HZ = (63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
-RT60_S = (2.2, 2.4, 2.5, 2.5, 2.4, 2.0, 1.5, 1.0, 0.6)
+RT60_S = (1.6, 1.9, 2.2, 2.4, 2.4, 2.0, 1.5, 1.0, 0.6)
 IR_PREDELAY = 1_056               # 22 ms
 IR_BUILD = 1_440                  # 30 ms quintic build-up
 IR_LEN = 216_000                  # 4.5 s

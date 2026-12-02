@@ -72,16 +72,29 @@ def soft_limit(x: np.ndarray, knee: float = C.LIMIT_KNEE, ceil: float = C.LIMIT_
     return np.sign(x) * y
 
 
+LIMIT_OS = 4     # the limiter runs 4x oversampled, so its harmonics cannot alias
+
+
+def _up(x: np.ndarray) -> np.ndarray:
+    return signal.resample_poly(x, LIMIT_OS, 1, axis=-1, window=_TP_FIR)
+
+
+def _down(x: np.ndarray) -> np.ndarray:
+    return signal.resample_poly(x, 1, LIMIT_OS, axis=-1, window=_TP_FIR)
+
+
 def master(mix: np.ndarray, floor: np.ndarray) -> tuple[np.ndarray, dict]:
     """Find the pre-gain that lands the limited master on TARGET_LUFS, then pull the limiter's
-    ceiling down until the 4x true peak clears TP_MAX_DBTP."""
+    ceiling down until the 4x true peak clears TP_MAX_DBTP. The soft limiter is applied at 4x
+    the sample rate (upsampling is linear, so mix and floor are upsampled once)."""
     ceil = C.LIMIT_CEIL
     knee = C.LIMIT_KNEE
     log = []
+    mix4, floor4 = _up(mix), _up(floor)
     for _ in range(12):
         g = 10 ** ((C.TARGET_LUFS - integrated_loudness(mix)) / 20.0)
         for _ in range(8):
-            y = soft_limit(g * mix + floor, knee, ceil)
+            y = _down(soft_limit(g * mix4 + floor4, knee, ceil))
             err = C.TARGET_LUFS - integrated_loudness(y)
             if abs(err) < 0.02:
                 break
@@ -94,7 +107,10 @@ def master(mix: np.ndarray, floor: np.ndarray) -> tuple[np.ndarray, dict]:
         ceil *= 10 ** ((C.TP_MAX_DBTP - 0.1 - tp) / 20.0)
         knee = min(knee, 0.85 * ceil)
     a = np.abs(g * mix + floor)
+    lin = g * mix + floor
     info = {
+        "oversampling": LIMIT_OS,
+        "limiter_error_rms_dbfs": float(10 * np.log10(np.mean((y - lin) ** 2) + 1e-30)),
         "pre_gain_db": float(20 * np.log10(g)),
         "limiter_knee": knee, "limiter_ceiling": ceil,
         "samples_above_knee_pct": float(100.0 * np.mean(a > knee)),
