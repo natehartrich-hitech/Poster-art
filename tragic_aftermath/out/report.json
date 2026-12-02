@@ -1,0 +1,639 @@
+{
+ "file": "out/tragic_aftermath.wav",
+ "format": {
+  "sample_rate": 48000,
+  "bits": 24,
+  "channels": 2,
+  "samples": 4238400
+ },
+ "all_pass": true,
+ "gates": {
+  "determinism": {
+   "value": "e32333913809d225d321f2fdfb00a803dec44df8d0f3b3b0f3244205a0d2e8f1",
+   "limit": "skipped",
+   "pass": true,
+   "skipped": true
+  },
+  "finite": {
+   "value": true,
+   "limit": "no NaN / Inf at any stage",
+   "pass": true
+  },
+  "duration": {
+   "value": 88.3,
+   "limit": "60 s <= duration <= 120 s",
+   "pass": true
+  },
+  "dc_offset": {
+   "value": 8.086943714156966e-06,
+   "limit": "|mean| < 1e-4 per channel",
+   "pass": true
+  },
+  "loudness": {
+   "value": -16.014,
+   "limit": "-16 +/- 1 LUFS (BS.1770, gated)",
+   "pass": true
+  },
+  "true_peak": {
+   "value": -1.403,
+   "limit": "<= -1.0 dBTP (4x oversampled)",
+   "pass": true
+  },
+  "full_scale": {
+   "value": {
+    "max_code": 7129614,
+    "min_code": -7130007,
+    "sample_peak_dbfs": -1.412
+   },
+   "limit": "no sample at +/- full scale (24-bit)",
+   "pass": true
+  },
+  "clicks": {
+   "value": 4.717,
+   "limit": "4 kHz HP residual <= 6x local RMS outside [-2, +40] ms of onsets (master; and each stem alone, bass saw resets excepted)",
+   "pass": true,
+   "per_signal": {
+    "master": {
+     "flagged": 0,
+     "worst_ratio_outside_onsets": 4.717372455314478,
+     "first_flag_times_s": [],
+     "pass": true
+    },
+    "bars": {
+     "flagged": 0,
+     "worst_ratio_outside_onsets": 3.336118797708298,
+     "first_flag_times_s": [],
+     "pass": true
+    },
+    "pad": {
+     "flagged": 0,
+     "worst_ratio_outside_onsets": 4.29926489473155,
+     "first_flag_times_s": [],
+     "pass": true
+    },
+    "bass": {
+     "flagged": 0,
+     "worst_ratio_outside_onsets": 5.634499416150799,
+     "first_flag_times_s": [],
+     "pass": true,
+     "flagged_at_oscillator_resets": 31156,
+     "reset_mask_coverage": 0.044680775764439414
+    }
+   }
+  },
+  "pitch": {
+   "value": 0.1524,
+   "limit": "|error| <= 3 cents",
+   "pass": true,
+   "probe_worst_cents": 0.1524,
+   "bass_in_context_worst_cents": 0.0002,
+   "bass_in_context_notes": 59,
+   "probes": {
+    "bars": [
+     {
+      "hz": 293.3333,
+      "cents": 0.0017
+     },
+     {
+      "hz": 352.0,
+      "cents": 0.0002
+     },
+     {
+      "hz": 440.0,
+      "cents": 0.0038
+     },
+     {
+      "hz": 528.0,
+      "cents": -0.0044
+     },
+     {
+      "hz": 660.0,
+      "cents": -0.0027
+     },
+     {
+      "hz": 792.0,
+      "cents": 0.009
+     },
+     {
+      "hz": 990.0,
+      "cents": -0.0053
+     },
+     {
+      "hz": 1188.0,
+      "cents": 0.0115
+     },
+     {
+      "hz": 1485.0,
+      "cents": -0.017
+     },
+     {
+      "hz": 1782.0,
+      "cents": -0.0105
+     },
+     {
+      "hz": 2227.5,
+      "cents": -0.1524
+     },
+     {
+      "hz": 2673.0,
+      "cents": -0.0499
+     }
+    ],
+    "pad": [
+     {
+      "hz": 146.6667,
+      "cents": 0.0003
+     },
+     {
+      "hz": 176.0,
+      "cents": -0.0002
+     },
+     {
+      "hz": 220.0,
+      "cents": -0.0003
+     },
+     {
+      "hz": 264.0,
+      "cents": 0.0
+     },
+     {
+      "hz": 330.0,
+      "cents": 0.0014
+     },
+     {
+      "hz": 396.0,
+      "cents": 0.0
+     },
+     {
+      "hz": 495.0,
+      "cents": -0.003
+     },
+     {
+      "hz": 594.0,
+      "cents": 0.0009
+     },
+     {
+      "hz": 742.5,
+      "cents": 0.0022
+     },
+     {
+      "hz": 891.0,
+      "cents": 0.0118
+     },
+     {
+      "hz": 1113.75,
+      "cents": 0.0013
+     },
+     {
+      "hz": 1336.5,
+      "cents": -0.0085
+     }
+    ],
+    "bass": [
+     {
+      "hz": 73.3333,
+      "cents": -0.0
+     },
+     {
+      "hz": 88.0,
+      "cents": 0.0
+     },
+     {
+      "hz": 99.0,
+      "cents": 0.0
+     },
+     {
+      "hz": 110.0,
+      "cents": -0.0
+     },
+     {
+      "hz": 132.0,
+      "cents": 0.0
+     }
+    ]
+   }
+  },
+  "alias": {
+   "value": 75.94,
+   "limit": ">= 50 dB harmonic over alias/inharmonic energy",
+   "pass": true,
+   "per_voice_min_db": {
+    "bars": 75.94,
+    "pad": 87.35,
+    "bass": 88.67
+   },
+   "probes": {
+    "bars": [
+     {
+      "hz": 293.3333,
+      "db": 84.11
+     },
+     {
+      "hz": 352.0,
+      "db": 85.54
+     },
+     {
+      "hz": 440.0,
+      "db": 84.63
+     },
+     {
+      "hz": 528.0,
+      "db": 83.8
+     },
+     {
+      "hz": 660.0,
+      "db": 82.94
+     },
+     {
+      "hz": 792.0,
+      "db": 82.2
+     },
+     {
+      "hz": 990.0,
+      "db": 81.16
+     },
+     {
+      "hz": 1188.0,
+      "db": 80.3
+     },
+     {
+      "hz": 1485.0,
+      "db": 79.19
+     },
+     {
+      "hz": 1782.0,
+      "db": 78.23
+     },
+     {
+      "hz": 2227.5,
+      "db": 75.94
+     },
+     {
+      "hz": 2673.0,
+      "db": 75.96
+     }
+    ],
+    "pad": [
+     {
+      "hz": 146.6667,
+      "db": 88.55
+     },
+     {
+      "hz": 176.0,
+      "db": 148.64
+     },
+     {
+      "hz": 220.0,
+      "db": 148.64
+     },
+     {
+      "hz": 264.0,
+      "db": 148.64
+     },
+     {
+      "hz": 330.0,
+      "db": 148.63
+     },
+     {
+      "hz": 396.0,
+      "db": 148.64
+     },
+     {
+      "hz": 495.0,
+      "db": 148.64
+     },
+     {
+      "hz": 594.0,
+      "db": 148.64
+     },
+     {
+      "hz": 742.5,
+      "db": 87.36
+     },
+     {
+      "hz": 891.0,
+      "db": 148.64
+     },
+     {
+      "hz": 1113.75,
+      "db": 89.94
+     },
+     {
+      "hz": 1336.5,
+      "db": 87.35
+     }
+    ],
+    "bass": [
+     {
+      "hz": 73.3333,
+      "db": 88.67
+     },
+     {
+      "hz": 88.0,
+      "db": 133.86
+     },
+     {
+      "hz": 99.0,
+      "db": 133.25
+     },
+     {
+      "hz": 110.0,
+      "db": 132.73
+     },
+     {
+      "hz": 132.0,
+      "db": 131.78
+     }
+    ]
+   }
+  },
+  "onsets": {
+   "value": 1.672,
+   "limit": "|error| <= 2 ms",
+   "pass": true,
+   "per_voice": {
+    "bars": {
+     "onsets": 154,
+     "max_abs_err_ms": 0.7185931018611882,
+     "mean_err_ms": 0.1525140639460682,
+     "worst_at_s": 29.1,
+     "step_reference_max_ms": 2.6258415882960735,
+     "step_reference_mean_ms": 2.0650838677262593,
+     "pass": true,
+     "blind_detection_in_mix_of_voice": {
+      "scheduled": 154,
+      "detected": 149,
+      "recall": 0.9675324675324676,
+      "precision": 1.0
+     }
+    },
+    "pad": {
+     "onsets": 148,
+     "max_abs_err_ms": 1.6721508077607723,
+     "mean_err_ms": 0.2630092642148469,
+     "worst_at_s": 31.8,
+     "step_reference_max_ms": 3.1940079567721114,
+     "step_reference_mean_ms": 2.051287165272403,
+     "pass": true,
+     "blind_detection_in_mix_of_voice": {
+      "scheduled": 148,
+      "detected": 144,
+      "recall": 0.18243243243243243,
+      "precision": 0.1875
+     }
+    },
+    "bass": {
+     "onsets": 59,
+     "max_abs_err_ms": 0.5781489117459084,
+     "mean_err_ms": -0.33839557963553596,
+     "worst_at_s": 11.1,
+     "step_reference_max_ms": 2.560162356569587,
+     "step_reference_mean_ms": 2.297487167091168,
+     "pass": true,
+     "blind_detection_in_mix_of_voice": {
+      "scheduled": 59,
+      "detected": 59,
+      "recall": 1.0,
+      "precision": 1.0
+     }
+    }
+   }
+  },
+  "roughness": {
+   "value": 0.8396,
+   "limit": "Spearman rho(bar roughness, plan) >= 0.75; S2 > S3 > S4 > S1; no beat > 1.5x its bar-position median in bars 2-6 and 15-18",
+   "pass": true,
+   "spearman": {
+    "dry_mix": 0.8395624890959177,
+    "master": 0.9745058663387319,
+    "score_model": 0.9618302492302879
+   },
+   "section_mean_dry": {
+    "S1": 0.01956397254385455,
+    "S2": 0.05110287307826215,
+    "S3": 0.032350194467046824,
+    "S4": 0.025186628531839114
+   },
+   "section_order_pass": true,
+   "repetition": {
+    "bars_2_6": {
+     "max_beat_excess": 0.34974227782978184,
+     "max_abs_dev": 0.34974227782978184
+    },
+    "bars_15_18": {
+     "max_beat_excess": 0.3039322973895826,
+     "max_abs_dev": 0.3039322973895826
+    }
+   },
+   "repetition_pass": true,
+   "per_bar_dry": [
+    0.0077,
+    0.02124,
+    0.02146,
+    0.02339,
+    0.02062,
+    0.02302,
+    0.05161,
+    0.0449,
+    0.03826,
+    0.05757,
+    0.03289,
+    0.04596,
+    0.02047,
+    0.03246,
+    0.02918,
+    0.03063,
+    0.03292,
+    0.02967,
+    0.02382,
+    0.00201
+   ],
+   "plan": [
+    0.05,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.55,
+    1.0,
+    1.0,
+    1.0,
+    0.85,
+    0.55,
+    0.35,
+    0.28,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.15,
+    0.05
+   ]
+  },
+  "mono_fold_down": {
+   "value": 1.222,
+   "limit": "mono loses <= 3 dB",
+   "pass": true
+  },
+  "reverb_tail": {
+   "value": 80.794,
+   "limit": "50 ms RMS below -60 dBFS before the file ends",
+   "pass": true,
+   "last_above_minus60_s": 80.79404166666667,
+   "file_end_s": 88.3,
+   "final_50ms_peak_dbfs": -117.64594430226686
+  },
+  "fragments": {
+   "value": 0,
+   "limit": "no fragments",
+   "pass": true,
+   "problems": [],
+   "n_notes": {
+    "bars": 440,
+    "pad": 389,
+    "bass": 59
+   },
+   "shortest_note_ms": 450.0,
+   "shortest_rest_between_repeats_ms": {
+    "bars": 450.0,
+    "pad": 450.0,
+    "bass": 1350.0
+   },
+   "last_note_end_s": 81.3,
+   "file_end_s": 88.3
+  },
+  "envelopes": {
+   "value": {
+    "attack_ms": {
+     "bars": 5.0,
+     "pad": 5.0,
+     "bass": 5.0
+    },
+    "release_ms": {
+     "bars": 90.0,
+     "pad": 200.0,
+     "bass": 60.0
+    }
+   },
+   "limit": "attack >= 5 ms, release >= 10 ms, C2 quintic ramp",
+   "pass": true,
+   "quintic_end_slopes": [
+    9.999850000600002e-10,
+    9.103828801967715e-10
+   ],
+   "quintic_end_curvatures": [
+    0.00059997075036,
+    -0.000608953243388732
+   ]
+  },
+  "band_limits": {
+   "value": {
+    "bars": 17820.0,
+    "pad": 5984.0
+   },
+   "limit": "additive / modal components below 20 kHz; bass saw PolyBLEP (alias gate)",
+   "pass": true
+  },
+  "room_rt60": {
+   "value": 0.119,
+   "limit": "T30-measured RT60 within 15 % of stated",
+   "pass": true,
+   "bands": [
+    {
+     "band_hz": 63,
+     "stated_s": 3.2,
+     "measured_s": 3.317,
+     "rel_err": 0.037
+    },
+    {
+     "band_hz": 125,
+     "stated_s": 3.0,
+     "measured_s": 2.939,
+     "rel_err": -0.02
+    },
+    {
+     "band_hz": 250,
+     "stated_s": 2.8,
+     "measured_s": 2.807,
+     "rel_err": 0.003
+    },
+    {
+     "band_hz": 500,
+     "stated_s": 2.6,
+     "measured_s": 2.598,
+     "rel_err": -0.001
+    },
+    {
+     "band_hz": 1000,
+     "stated_s": 2.4,
+     "measured_s": 2.37,
+     "rel_err": -0.013
+    },
+    {
+     "band_hz": 2000,
+     "stated_s": 2.0,
+     "measured_s": 2.026,
+     "rel_err": 0.013
+    },
+    {
+     "band_hz": 4000,
+     "stated_s": 1.5,
+     "measured_s": 1.551,
+     "rel_err": 0.034
+    },
+    {
+     "band_hz": 8000,
+     "stated_s": 1.0,
+     "measured_s": 1.091,
+     "rel_err": 0.091
+    },
+    {
+     "band_hz": 16000,
+     "stated_s": 0.6,
+     "measured_s": 0.671,
+     "rel_err": 0.119
+    }
+   ]
+  }
+ },
+ "sections": {
+  "S1": {
+   "start_s": 0.3,
+   "end_s": 26.4,
+   "integrated_lufs": -19.29
+  },
+  "S2": {
+   "start_s": 26.4,
+   "end_s": 42.15,
+   "integrated_lufs": -12.49
+  },
+  "S3": {
+   "start_s": 42.15,
+   "end_s": 54.3,
+   "integrated_lufs": -14.76
+  },
+  "S4": {
+   "start_s": 54.3,
+   "end_s": 81.3,
+   "integrated_lufs": -18.81
+  }
+ },
+ "master": {
+  "pre_gain_db": -8.520434190344767,
+  "limiter_knee": 0.7,
+  "limiter_ceiling": 0.85,
+  "samples_above_knee_pct": 0.050714892412231025,
+  "max_gain_reduction_db": 4.177989066144644
+ },
+ "stem_gains_db": {
+  "bars": 0.0,
+  "pad": -18.587,
+  "bass": -4.229
+ },
+ "note_counts": {
+  "bars": 440,
+  "pad": 389,
+  "bass": 59
+ }
+}
