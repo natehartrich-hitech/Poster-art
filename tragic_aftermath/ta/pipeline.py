@@ -31,7 +31,8 @@ def render(path: str | None = None) -> dict:
     dry = sum(gains[v] * stems[v] for v in VOICES)
 
     fade = (dsp.gen_ramp(C.N_SAMPLES, *C.FADE_IN_GENS, up=True)
-            * dsp.gen_ramp(C.N_SAMPLES, *C.FADE_OUT_GENS, up=False))
+            * (C.FADE_OUT_FLOOR + (1.0 - C.FADE_OUT_FLOOR)
+               * dsp.gen_ramp(C.N_SAMPLES, *C.FADE_OUT_GENS, up=False)))
     dry = dry * fade
 
     wet = room.reverb(dry)

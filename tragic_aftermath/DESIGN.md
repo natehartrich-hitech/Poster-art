@@ -1,6 +1,6 @@
 # TRAGIC AFTERMATH — composition lock (Stage 1)
 
-A deterministic 48 kHz / 24-bit stereo WAV of about 88 s. Every sound is computed
+A deterministic 48 kHz / 24-bit stereo WAV of 73.15 s. Every sound is computed
 from arithmetic: no samples, sound fonts, MIDI, recordings, downloaded impulse
 responses or trained models. Every random generator is seeded from `SEED`.
 These three decisions were fixed before any synthesis code was written.
@@ -41,8 +41,10 @@ which spans D3 to E6. The bass sounds the cell's pitch moved into
 * Generation *t* starts at sample `14 400 + 21 600·t`. Every onset and note end
   is an integer computed from this formula. No time is accumulated in floating
   point.
-* The piece has 180 generations (20 bars), then a 7.0 s tail. The file is
-  4 238 400 samples, 88.3 s.
+* The piece has 153 generations (17 bars). Notes still sounding at the last
+  generation ring out for 3 s, then a further 1 s of tail. The file is
+  3 511 200 samples, 73.15 s. (The lock originally said 180 generations; see
+  the change log at the end.)
 
 ## 2. Voice budget: three voices, one synthesis method each
 
@@ -64,7 +66,8 @@ Voice details (all values in `ta/config.py`):
   0.28·(0.45 + 0.55v) and 0.10·v, so harder strokes are brighter. The excitation
   is a 4 ms seeded noise burst under a quintic rise and fall.
 * **Pad**: partial k has amplitude k^−1.3, even partials ×0.6, tilted by
-  exp(−0.06(k − 1)(1 + I)). Phases are seeded.
+  exp(−0.06(k − 1)(1 + I)). Partials fade out (quintic) between 4 and 6 kHz, so
+  the band limit is not a hard shelf. Phases are seeded.
 * **Bass**: every saw starts at phase 0.5, its zero crossing. The cutoff opens
   at note-on to 900·2^(1.2 I) Hz and falls over 200 ms (quintic) to the
   sustain value 150·2^(2.3 I) Hz. Level is 0.55 + 0.45·I.
@@ -77,18 +80,18 @@ and dead cells swapped. It is the same "edge of chaos" class-4 automaton. Cell
 *c* is the pitch in cell *c* of the tuning table, and generation *t* is the
 *t*-th eighth note.
 
-1. **Equilibrium A (generations 0–57).** The ring starts on a 9-generation
+1. **Equilibrium A (generations 0–39).** The ring starts on a 9-generation
    cycle. At generation 0 it holds state 3640: cells 3–5 and 9–11, a C-major
    triad and an A-major triad. It is *spatially* periodic with period 6, so the
    low half of the strip (D minor side) and the high half (sharp side) play the
    same shapes in lock-step. The bar is a repeating 9/8 figure.
-2. **The event (generation 58, the 5th eighth of bar 7).** One cell is flipped:
+2. **The event (generation 40, the 5th eighth of bar 5).** One cell is flipped:
    cell 0, the lowest D, is born where it should not be. This is a boolean XOR
    of a one-cell mask into the grid. Nothing else is touched.
-3. **Chaos (generations 58–92).** The broken symmetry spreads at up to one cell
+3. **Chaos (generations 40–74).** The broken symmetry spreads at up to one cell
    per generation and the ring becomes aperiodic for 35 generations. Rule 110's
    big triangles show up as filled triangles of sustained notes.
-4. **New equilibrium B (generation 93 onward).** The ring falls by itself into
+4. **New equilibrium B (generation 75 onward).** The ring falls by itself into
    a *different* 9-generation cycle. It is asymmetric and denser, and it is
    anchored by the low D-minor triad (cells 0–2) sounding together every bar.
    No rule, parameter or note is changed to make this happen.
@@ -122,24 +125,30 @@ aftermath) once the world starts repeating itself again.
 
 | section | generations | bars |
 |---|---|---|
-| S1 equilibrium A | 0–57 | 1 – 7.4 |
-| S2 chaos | 58–92 | 7.4 – 11.3 |
-| S3 aftermath | 93–119 (until I < 0.1) | 11.3 – 14.3 |
-| S4 new equilibrium B | 120–179 + tail | 14.3 – 20 |
+| S1 equilibrium A | 0–39 | 1 – 5.4 |
+| S2 chaos | 40–74 | 5.4 – 9.3 |
+| S3 aftermath | 75–101 (until I < 0.1) | 9.3 – 12.3 |
+| S4 new equilibrium B | 102–152, then the ring and tail | 12.3 – 17 |
 
-The dry mix fades in over bar 1 (joining a world already in motion) and fades
-out over bars 19–20. Both fades are quintic. The new equilibrium continues past
-what we hear, and the hall rings on.
+The dry mix fades in over bar 1, joining a world already in motion. Over bars
+16–17 it fades to −12 dB; both fades are quintic. The notes still sounding at
+the last generation are then left to ring for 3 s (quintic release) instead of
+being damped. The process sets that final sonority, which is the same on the
+last eighth of every bar of B: D4 with F♯6, A6⁺ and C♯7, the pad an octave
+lower, over the bass's F2. Both thirds of D are present. The new equilibrium is
+not the old home.
 
 ### Planned tension curve (checked against measured roughness)
 
 Planned per-bar tension, on a 0–1 scale:
 
-| bars | 1 | 2–6 | 7 | 8–10 | 11 | 12 | 13 | 14 | 15–18 | 19 | 20 |
+| bars | 1 | 2–4 | 5 | 6–8 | 9 | 10 | 11 | 12 | 13–15 | 16 | 17 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | tension | 0.05 | 0.15 | 0.55 | 1.0 | 0.85 | 0.55 | 0.35 | 0.28 | 0.25 | 0.15 | 0.05 |
 
-Bar 1 and bars 19–20 are under the fades. B is planned slightly *above* A,
+This is the locked plan with the same value for each function (event bar,
+chaos, lock-in bar, and so on), re-indexed to the shorter form. Bar 1 and bars
+16–17 are under the fades. B is planned slightly *above* A,
 because the new equilibrium is denser and lower: it carries more weight than
 the old one. The gate requires per-bar sensory roughness to rank-correlate
 with this plan (Spearman ρ ≥ 0.75). In A and in settled B, beat roughness must
@@ -155,12 +164,14 @@ repeat bar to bar, so it cannot spike at random.
 
   | band (Hz) | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k |
   |---|---|---|---|---|---|---|---|---|---|
-  | RT60 (s) | 3.2 | 3.0 | 2.8 | 2.6 | 2.4 | 2.0 | 1.5 | 1.0 | 0.6 |
+  | RT60 (s) | 2.2 | 2.4 | 2.5 | 2.5 | 2.4 | 2.0 | 1.5 | 1.0 | 0.6 |
 
-  Mid-band RT60 (500 Hz–1 kHz) is 2.5 s. The IR is applied by FFT convolution.
+  Mid-band RT60 (500 Hz–1 kHz) is about 2.45 s. The low end is deliberately not
+  longer than the mids, so the bass line (a new note every 1.35 s) does not
+  smear. The IR is applied by FFT convolution.
 * **Noise floor**: three seeded noise bands (30–150 Hz rumble, 150 Hz–3 kHz air,
-  3–12 kHz hiss), mixed to about −80 dBFS RMS in the master. It fades in and out
-  with the quintic.
+  3–12 kHz hiss), mixed to about −80 dBFS RMS in the master. It fades in over
+  0.5 s and out over the final 2 s, with the quintic.
 
 ## Mix and master (Stage 5)
 
@@ -195,11 +206,11 @@ concerns one voice, on that voice rendered alone.
 | determinism | two extra renders, each in a fresh interpreter with a different `PYTHONHASHSEED`; file SHA-256 | identical |
 | finite / duration / DC | float stages; file length; per-channel mean of the file | no NaN/Inf; 60–120 s; < 1e-4 |
 | loudness / true peak / full scale | BS.1770 above; 4× true peak; int24 codes | −16 ± 1 LUFS; ≤ −1 dBTP; no ±full-scale code |
-| clicks | 4 kHz 4th-order HP (zero phase), 20 ms local RMS floored at 1 LSB; the onset windows [−2, +40] ms are excluded. Run on the master and on each stem alone. In the bass stem, the saw's own resets (±0.25 ms, computed from the score) are reported separately | ≤ 6× |
+| clicks | 4 kHz 4th-order HP (zero phase), 20 ms local RMS floored at 1 LSB; the onset windows [−2, +10] ms are excluded. Run on the master and on each stem alone. In the bass stem, the saw's own resets (±0.25 ms, computed from the score) are reported separately | ≤ 6× |
 | alias | probe of every pitch of every voice; Blackman-Harris spectrum; energy at k·f0 vs everything else | ≥ 50 dB |
 | pitch | YIN on probes of every pitch of every voice, and on every bass note inside the bass stem | ≤ 3 cents |
 | onsets | each onset re-rendered alone; foot (10 %) of the cumulative 128-point spectral flux. The detector delay is calibrated on a reference switched on at a known sample with the same nominal attack: a sinusoid, or for the bass the same unfiltered saw | ≤ 2 ms |
-| roughness | spectral peaks of the dry mix per eighth note; Bark-domain Plomp–Levelt sum over peak pairs; averaged per beat and per bar | ρ ≥ 0.75; S2 > S3 > S4 > S1; no beat > 1.5× its bar-position median in bars 2–6 and 15–18 |
+| roughness | spectral peaks of the dry mix per eighth note; Bark-domain Plomp–Levelt sum over peak pairs; averaged per beat and per bar | ρ ≥ 0.75; S2 > S3 > S4 > S1; no beat > 1.5× its bar-position median in the steady bars 2–4 and 13–15 |
 | mono / tail / fragments | loudness of (M, M) vs stereo; 50 ms RMS; score checks | ≤ 3 dB loss; < −60 dBFS before the end; none |
 | envelopes / band limits / room | constants and the quintic's end derivatives; highest component; T30 per octave band of the IR | ≥ 5 ms / ≥ 10 ms; < 20 kHz; RT60 within 15 % |
 
@@ -213,9 +224,45 @@ The tuning, clock, voice budget and structural process are unchanged.
 2. **Bar T60 raised from 2.2 s to 3.6 s; velocity floor raised from 0.30 to
    0.36; wet gain raised from 0.55 to 0.75; pad −6 LU and bass −4.5 LU.** With
    the first settings, the bars' transients forced up to 7 dB of limiting to
-   reach −16 LUFS. With these, the maximum is 4.2 dB, on 0.05 % of samples.
+   reach −16 LUFS. With these, the final render's maximum is 4.5 dB, on 0.04 % of samples.
 3. **Bass filter peak raised to 900·2^(1.2 I) Hz.** A darker note-on hid the
    onset under the filter's group delay.
 4. **Bass saw start phase fixed at 0.5** (it was random). With a random phase,
    where the first reset fell moved the measured onset by up to about 2 ms. Now
    every note starts at the zero crossing.
+
+After the first blind review (it named the process correctly: Rule 193 on a
+12-cell ring, the one-cell flip, the 35-generation transient, the second
+period-9 cycle, and all three readouts), its findings were acted on as follows:
+
+5. **Monotony, and an inaudible ending followed by 7 s of dead air.** The event
+   moved from generation 58 to generation 40. That is the same phase of the
+   9-cycle A, so the trajectory after it is identical, shifted 18 generations
+   earlier (verified state by state). The piece became 17 bars instead of 20:
+   two fewer bars of A and one fewer settled bar of B. A literal pitch loop
+   (counting from lock-in, velocity aside) now covers 13.1 of 17 bars, about
+   53 s of 69 s, down from 15.4 of 20 bars, about 62 s of 81 s. This is a
+   modest gain. The loops are the equilibria, and the 9-generation cycle and the
+   35-generation transient are what the automaton gives. The fade-out
+   stops at −12 dB, the final sonority rings for 3 s, and the tail is 4 s.
+6. **Low-end smear.** The 63/125 Hz RT60 dropped from 3.2/3.0 s to 2.2/2.4 s.
+7. **Hard shelf at 6 kHz.** Pad partials now taper from 4 kHz.
+8. **Audit integrity.** A skipped determinism check now reports `pass: null`,
+   and `all_pass` is false until every gate has actually run. The committed
+   report comes from the full run.
+9. **Click gate.** The onset exclusion was tightened from +40 ms to +10 ms; the
+   master's worst ratio is unchanged.
+
+These findings were not changed, and are reported as they stand:
+
+* Cross-relations (F/F♯, C/C♯) between the two ends of the strip. The tuning
+  lattice causes them.
+* The pad's exact octave doubling in the equilibria. Pad = the notes that
+  persist is the readout.
+* The 6.8 LU step at the event. It is the event.
+* Level-normalised roughness runs *against* the plan (ρ ≈ −0.7). The planned
+  tension is carried by level and brightness, which both rise with novelty, not
+  by rougher intervals. Per unit of power, the chaos is smoother than the
+  equilibria, because the pad (comma-octave doublings) drops out of it. The
+  gated measure is Sethares/Plomp–Levelt roughness, which by definition
+  includes amplitude.

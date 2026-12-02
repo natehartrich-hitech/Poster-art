@@ -310,14 +310,17 @@ def spectral_peaks(seg: np.ndarray, floor_db: float = -60.0) -> tuple[np.ndarray
     return freqs[keep], amps[keep]
 
 
-def measured_roughness_per_gen(x: np.ndarray) -> np.ndarray:
+def measured_roughness_per_gen(x: np.ndarray, normalise: bool = False) -> np.ndarray:
     """Roughness measured from audio: for each generation (eighth note), peaks of the mono sum
-    over the generation's 0.45 s, then the Bark-domain Plomp-Levelt sum over all peak pairs."""
+    over the generation's 0.45 s, then the Bark-domain Plomp-Levelt sum over all peak pairs.
+    normalise=True scales each frame's peaks to unit power first (level-independent)."""
     m = np.atleast_2d(x).mean(axis=0)
     out = np.zeros(C.N_GENS)
     for t in range(C.N_GENS):
         a = C.gen_sample(t)
         f, amp = spectral_peaks(m[a:a + C.GEN])
+        if normalise and len(amp):
+            amp = amp / np.sqrt(np.sum(amp * amp))
         out[t] = roughness(f, amp)
     return out
 
@@ -350,10 +353,10 @@ def harmonic_purity_db(x: np.ndarray, f0: float, t0: float, dur: float) -> float
 
 
 # ------------------------------------------------------------------ clicks
-def click_scan(x: np.ndarray, onsets: np.ndarray, before_s=0.002, after_s=0.040,
+def click_scan(x: np.ndarray, onsets: np.ndarray, before_s=0.002, after_s=0.010,
                explained: np.ndarray | None = None) -> dict:
     """4 kHz high-passed residual (4th-order Butterworth, zero phase); flag samples above 6x the
-    local (20 ms) RMS of that residual that are not within [-2 ms, +40 ms] of a scheduled onset.
+    local (20 ms) RMS of that residual that are not within [-2 ms, +10 ms] of a scheduled onset.
     The local RMS is floored at one 24-bit LSB. `explained` marks samples where the waveform itself has an edge by construction (the bass
     saw's resets); flags there are counted separately and do not fail the scan."""
     sos = signal.butter(4, 4000.0, btype="highpass", fs=C.FS, output="sos")

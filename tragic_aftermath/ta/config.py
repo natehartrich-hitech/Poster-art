@@ -12,8 +12,8 @@ GEN = 21_600              # samples per CA generation = one eighth note (0.45 s)
 BEAT_GENS = 3             # 9/8 = 3 + 3 + 3
 BAR_GENS = 9
 LEAD_IN = 14_400          # samples before generation 0 (0.30 s)
-N_GENS = 180              # 20 bars
-TAIL = 336_000            # 7.0 s after the last generation
+N_GENS = 153              # 17 bars
+TAIL = 192_000            # 4.0 s after the last generation (final ring 3 s + 1 s)
 N_SAMPLES = LEAD_IN + N_GENS * GEN + TAIL
 
 
@@ -32,7 +32,7 @@ BASS_LO = Fraction(220, 3)                  # D2 = 73.333 Hz; bass range is [BAS
 # ---------------------------------------------------------------- the automaton
 RULE = 193                # Wolfram numbering; = Rule 110 mirrored with live/dead exchanged
 INIT_STATE = 3640         # bit c = cell c; cells 3,4,5,9,10,11 -- a state on the 9-cycle "A"
-EVENT_GEN = 58            # 5th eighth of bar 7
+EVENT_GEN = 40            # 5th eighth of bar 5 (same phase of cycle A as 58: identical trajectory)
 EVENT_MASK = 1 << 0       # XOR: cell 0 (D4) is born where it should not be
 NOVELTY_WINDOW = 18       # a state is "new" if it was not seen in the previous 18 generations
 INTENSITY_DECAY = 0.88    # I(t) = max(n(t), 0.88 * I(t-1))
@@ -49,6 +49,7 @@ BAR_BURST = 192                   # 4 ms noise excitation
 VEL_FLOOR = 0.36                  # velocity = VEL_FLOOR + (1-VEL_FLOOR) * I
 
 PAD_MAX_HZ = 6_000.0
+PAD_TAPER_HZ = 4_000.0            # partials fade out (quintic) from here to PAD_MAX_HZ
 PAD_CHIFF = 240                   # 5 ms to 35 %
 PAD_CHIFF_LEVEL = 0.35
 PAD_SWELL = 12_000                # 250 ms to 100 %
@@ -74,22 +75,25 @@ def pad_pan(c: int) -> float:
 BASS_PAN = 0.0
 
 # planned tension per bar (0..1), checked against measured roughness (DESIGN.md, Stage 3)
-TENSION_PLAN = (0.05, 0.15, 0.15, 0.15, 0.15, 0.15, 0.55, 1.0, 1.0, 1.0,
-                0.85, 0.55, 0.35, 0.28, 0.25, 0.25, 0.25, 0.25, 0.15, 0.05)
+TENSION_PLAN = (0.05, 0.15, 0.15, 0.15, 0.55, 1.0, 1.0, 1.0, 0.85,
+                0.55, 0.35, 0.28, 0.25, 0.25, 0.25, 0.15, 0.05)
 
 # ---------------------------------------------------------------- room
 RT60_BANDS_HZ = (63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
-RT60_S = (3.2, 3.0, 2.8, 2.6, 2.4, 2.0, 1.5, 1.0, 0.6)
+RT60_S = (2.2, 2.4, 2.5, 2.5, 2.4, 2.0, 1.5, 1.0, 0.6)
 IR_PREDELAY = 1_056               # 22 ms
 IR_BUILD = 1_440                  # 30 ms quintic build-up
 IR_LEN = 216_000                  # 4.5 s
 IR_FADE = 24_000                  # 0.5 s quintic fade at truncation
 WET_GAIN = 0.75                   # wet RMS relative to dry RMS, before summing
 NOISE_FLOOR_DBFS = -80.0
-NOISE_FADE = 24_000
+NOISE_FADE = 24_000               # fade-in
+NOISE_FADE_OUT = 96_000           # 2 s fade-out at the end of the file
 
 FADE_IN_GENS = (0, 9)             # quintic 0 -> 1 across bar 1
-FADE_OUT_GENS = (162, 180)        # quintic 1 -> 0 across bars 19-20
+FADE_OUT_GENS = (135, 153)        # quintic 1 -> FADE_OUT_FLOOR across bars 16-17
+FADE_OUT_FLOOR = 0.25             # -12 dB: the last bar stays audible
+FINAL_RING = 144_000              # 3 s: notes still sounding at the last generation ring out
 
 # ---------------------------------------------------------------- master
 TARGET_LUFS = -16.0

@@ -45,13 +45,17 @@ def do_audit(fast: bool, make_plots: bool) -> bool:
     for k, g in report["gates"].items():
         v = g["value"]
         v = json.dumps(v) if not isinstance(v, str) else v[:16]
-        print(f"  {'PASS' if g['pass'] else 'FAIL'}  {k:<{width}}  {v[:60]:<60}  {g['limit']}")
-    print(f"all gates {'PASS' if report['all_pass'] else 'FAIL'}  "
+        tag = {True: "PASS", False: "FAIL", None: "SKIP"}[g["pass"]]
+        print(f"  {tag}  {k:<{width}}  {v[:60]:<60}  {g['limit']}")
+    verdict = "PASS" if report["all_pass"] else ("INCOMPLETE" if report["complete"] is False
+                                                  and not any(g["pass"] is False for g in
+                                                              report["gates"].values()) else "FAIL")
+    print(f"all gates {verdict}  "
           f"({time.time() - t:.0f} s) -> {os.path.relpath(REPORT, ROOT)}")
     if make_plots:
         for p in plots.all_plots(data, PLOTS):
             print("  plot", os.path.relpath(p, ROOT))
-    return report["all_pass"]
+    return not any(g["pass"] is False for g in report["gates"].values())
 
 
 def main() -> int:

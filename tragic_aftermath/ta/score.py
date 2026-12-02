@@ -25,8 +25,13 @@ class Note:
         return C.gen_sample(self.on_gen)
 
     @property
+    def final(self) -> bool:
+        """Still sounding at the last generation: rings out instead of being damped."""
+        return self.off_gen == C.N_GENS
+
+    @property
     def off(self) -> int:
-        return C.gen_sample(self.off_gen)
+        return C.gen_sample(self.off_gen) + (C.FINAL_RING if self.final else 0)
 
     @property
     def hz(self) -> float:
@@ -133,7 +138,7 @@ def fragment_report(notes: list[Note]) -> dict:
     for n in notes:
         if n.off - n.on < MIN_NOTE:
             problems.append(f"short note {n}")
-        if n.off > C.gen_sample(C.N_GENS):
+        if n.off_gen > C.N_GENS:
             problems.append(f"note past the last generation {n}")
         if n.off > C.N_SAMPLES - C.FS:          # at least 1 s of file after every note end
             problems.append(f"note truncated by file end {n}")

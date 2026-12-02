@@ -54,8 +54,8 @@ def noise_floor(n_samples: int = C.N_SAMPLES) -> np.ndarray:
             shaped += spec * w * g / np.sqrt(np.mean(w ** 2) + 1e-12)
         out[ch] = np.fft.irfft(shaped, n=n_samples)
     n = np.arange(n_samples)
-    out *= dsp.rise(n, C.NOISE_FADE) * dsp.fall(n, n_samples, C.NOISE_FADE)
-    rms = np.sqrt(np.mean(out[:, C.NOISE_FADE:-C.NOISE_FADE] ** 2))
+    out *= dsp.rise(n, C.NOISE_FADE) * dsp.fall(n, n_samples, C.NOISE_FADE_OUT)
+    rms = np.sqrt(np.mean(out[:, C.NOISE_FADE:-C.NOISE_FADE_OUT] ** 2))
     return out * (10 ** (C.NOISE_FLOOR_DBFS / 20.0) / rms)
 
 

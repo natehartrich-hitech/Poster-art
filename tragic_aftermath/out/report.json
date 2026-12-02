@@ -4,15 +4,19 @@
   "sample_rate": 48000,
   "bits": 24,
   "channels": 2,
-  "samples": 4238400
+  "samples": 3511200
  },
  "all_pass": true,
+ "complete": true,
  "gates": {
   "determinism": {
-   "value": "e32333913809d225d321f2fdfb00a803dec44df8d0f3b3b0f3244205a0d2e8f1",
-   "limit": "skipped",
+   "value": "819a91e079dbcf6cf23b1ee7230f8a7e3a898e26b25b880c001ed0a00b84d92b",
+   "limit": "SHA-256 identical across renders",
    "pass": true,
-   "skipped": true
+   "separate_process_renders": [
+    "819a91e079dbcf6cf23b1ee7230f8a7e3a898e26b25b880c001ed0a00b84d92b",
+    "819a91e079dbcf6cf23b1ee7230f8a7e3a898e26b25b880c001ed0a00b84d92b"
+   ]
   },
   "finite": {
    "value": true,
@@ -20,42 +24,42 @@
    "pass": true
   },
   "duration": {
-   "value": 88.3,
+   "value": 73.15,
    "limit": "60 s <= duration <= 120 s",
    "pass": true
   },
   "dc_offset": {
-   "value": 8.086943714156966e-06,
+   "value": 6.5671852018491476e-06,
    "limit": "|mean| < 1e-4 per channel",
    "pass": true
   },
   "loudness": {
-   "value": -16.014,
+   "value": -16.01,
    "limit": "-16 +/- 1 LUFS (BS.1770, gated)",
    "pass": true
   },
   "true_peak": {
-   "value": -1.403,
+   "value": -1.4,
    "limit": "<= -1.0 dBTP (4x oversampled)",
    "pass": true
   },
   "full_scale": {
    "value": {
-    "max_code": 7129614,
-    "min_code": -7130007,
+    "max_code": 7126524,
+    "min_code": -7130149,
     "sample_peak_dbfs": -1.412
    },
    "limit": "no sample at +/- full scale (24-bit)",
    "pass": true
   },
   "clicks": {
-   "value": 4.717,
-   "limit": "4 kHz HP residual <= 6x local RMS outside [-2, +40] ms of onsets (master; and each stem alone, bass saw resets excepted)",
+   "value": 4.607,
+   "limit": "4 kHz HP residual <= 6x local RMS outside [-2, +10] ms of onsets (master; and each stem alone, bass saw resets excepted)",
    "pass": true,
    "per_signal": {
     "master": {
      "flagged": 0,
-     "worst_ratio_outside_onsets": 4.717372455314478,
+     "worst_ratio_outside_onsets": 4.607387936098241,
      "first_flag_times_s": [],
      "pass": true
     },
@@ -67,17 +71,17 @@
     },
     "pad": {
      "flagged": 0,
-     "worst_ratio_outside_onsets": 4.29926489473155,
+     "worst_ratio_outside_onsets": 4.011618045299199,
      "first_flag_times_s": [],
      "pass": true
     },
     "bass": {
      "flagged": 0,
-     "worst_ratio_outside_onsets": 5.634499416150799,
+     "worst_ratio_outside_onsets": 5.8435206636682615,
      "first_flag_times_s": [],
      "pass": true,
-     "flagged_at_oscillator_resets": 31156,
-     "reset_mask_coverage": 0.044680775764439414
+     "flagged_at_oscillator_resets": 31946,
+     "reset_mask_coverage": 0.047569207108680796
     }
    }
   },
@@ -87,7 +91,7 @@
    "pass": true,
    "probe_worst_cents": 0.1524,
    "bass_in_context_worst_cents": 0.0002,
-   "bass_in_context_notes": 59,
+   "bass_in_context_notes": 50,
    "probes": {
     "bars": [
      {
@@ -158,35 +162,35 @@
      },
      {
       "hz": 330.0,
-      "cents": 0.0014
+      "cents": 0.0012
      },
      {
       "hz": 396.0,
-      "cents": 0.0
+      "cents": -0.0006
      },
      {
       "hz": 495.0,
-      "cents": -0.003
+      "cents": -0.0024
      },
      {
       "hz": 594.0,
-      "cents": 0.0009
+      "cents": 0.0005
      },
      {
       "hz": 742.5,
-      "cents": 0.0022
+      "cents": 0.0009
      },
      {
       "hz": 891.0,
-      "cents": 0.0118
+      "cents": 0.0101
      },
      {
       "hz": 1113.75,
-      "cents": 0.0013
+      "cents": 0.0017
      },
      {
       "hz": 1336.5,
-      "cents": -0.0085
+      "cents": -0.0052
      }
     ],
     "bass": [
@@ -219,7 +223,7 @@
    "pass": true,
    "per_voice_min_db": {
     "bars": 75.94,
-    "pad": 87.35,
+    "pad": 87.33,
     "bass": 88.67
    },
    "probes": {
@@ -308,7 +312,7 @@
      },
      {
       "hz": 742.5,
-      "db": 87.36
+      "db": 87.35
      },
      {
       "hz": 891.0,
@@ -316,11 +320,11 @@
      },
      {
       "hz": 1113.75,
-      "db": 89.94
+      "db": 89.93
      },
      {
       "hz": 1336.5,
-      "db": 87.35
+      "db": 87.33
      }
     ],
     "bass": [
@@ -348,51 +352,51 @@
    }
   },
   "onsets": {
-   "value": 1.672,
+   "value": 0.985,
    "limit": "|error| <= 2 ms",
    "pass": true,
    "per_voice": {
     "bars": {
-     "onsets": 154,
-     "max_abs_err_ms": 0.7185931018611882,
-     "mean_err_ms": 0.1525140639460682,
-     "worst_at_s": 29.1,
-     "step_reference_max_ms": 2.6258415882960735,
-     "step_reference_mean_ms": 2.0650838677262593,
+     "onsets": 133,
+     "max_abs_err_ms": 0.7134397579041736,
+     "mean_err_ms": 0.18402827352282716,
+     "worst_at_s": 19.2,
+     "step_reference_max_ms": 2.6003967874518517,
+     "step_reference_mean_ms": 2.094455980843176,
      "pass": true,
      "blind_detection_in_mix_of_voice": {
-      "scheduled": 154,
-      "detected": 149,
-      "recall": 0.9675324675324676,
+      "scheduled": 133,
+      "detected": 130,
+      "recall": 0.9774436090225563,
       "precision": 1.0
      }
     },
     "pad": {
-     "onsets": 148,
-     "max_abs_err_ms": 1.6721508077607723,
-     "mean_err_ms": 0.2630092642148469,
-     "worst_at_s": 31.8,
-     "step_reference_max_ms": 3.1940079567721114,
-     "step_reference_mean_ms": 2.051287165272403,
+     "onsets": 127,
+     "max_abs_err_ms": 0.9853201724666482,
+     "mean_err_ms": 0.2121677262177007,
+     "worst_at_s": 26.85,
+     "step_reference_max_ms": 2.586272602410948,
+     "step_reference_mean_ms": 2.0020239620056706,
      "pass": true,
      "blind_detection_in_mix_of_voice": {
-      "scheduled": 148,
-      "detected": 144,
-      "recall": 0.18243243243243243,
-      "precision": 0.1875
+      "scheduled": 127,
+      "detected": 121,
+      "recall": 0.1968503937007874,
+      "precision": 0.2066115702479339
      }
     },
     "bass": {
-     "onsets": 59,
+     "onsets": 50,
      "max_abs_err_ms": 0.5781489117459084,
-     "mean_err_ms": -0.33839557963553596,
+     "mean_err_ms": -0.3342230470097578,
      "worst_at_s": 11.1,
-     "step_reference_max_ms": 2.560162356569587,
-     "step_reference_mean_ms": 2.297487167091168,
+     "step_reference_max_ms": 2.5601623565720124,
+     "step_reference_mean_ms": 2.3033390718217674,
      "pass": true,
      "blind_detection_in_mix_of_voice": {
-      "scheduled": 59,
-      "detected": 59,
+      "scheduled": 50,
+      "detected": 50,
       "recall": 1.0,
       "precision": 1.0
      }
@@ -400,58 +404,58 @@
    }
   },
   "roughness": {
-   "value": 0.8396,
-   "limit": "Spearman rho(bar roughness, plan) >= 0.75; S2 > S3 > S4 > S1; no beat > 1.5x its bar-position median in bars 2-6 and 15-18",
+   "value": 0.9306,
+   "limit": "Spearman rho(bar roughness, plan) >= 0.75; S2 > S3 > S4 > S1; no beat > 1.5x its bar-position median in the steady bars of S1 and S4",
    "pass": true,
    "spearman": {
-    "dry_mix": 0.8395624890959177,
-    "master": 0.9745058663387319,
-    "score_model": 0.9618302492302879
+    "dry_mix": 0.9305927187327652,
+    "master": 0.9777427498152251,
+    "score_model": 0.9478081152237025
+   },
+   "diagnostics": {
+    "rho_without_fade_bars": 0.8993164819301622,
+    "rho_bars_5_12": 0.7856457858243782,
+    "rho_level_normalised": -0.7159359982784073
    },
    "section_mean_dry": {
-    "S1": 0.01956397254385455,
-    "S2": 0.05110287307826215,
-    "S3": 0.032350194467046824,
-    "S4": 0.025186628531839114
+    "S1": 0.02153623034951112,
+    "S2": 0.05548529416230921,
+    "S3": 0.03658446449932909,
+    "S4": 0.030835094100412293
    },
    "section_order_pass": true,
    "repetition": {
-    "bars_2_6": {
-     "max_beat_excess": 0.34974227782978184,
-     "max_abs_dev": 0.34974227782978184
+    "bars_2_4": {
+     "max_beat_excess": 0.25767391887885527,
+     "max_abs_dev": 0.25767391887885527
     },
-    "bars_15_18": {
-     "max_beat_excess": 0.3039322973895826,
-     "max_abs_dev": 0.3039322973895826
+    "bars_13_15": {
+     "max_beat_excess": 0.05631025977826032,
+     "max_abs_dev": 0.05631025977826032
     }
    },
    "repetition_pass": true,
    "per_bar_dry": [
-    0.0077,
-    0.02124,
-    0.02146,
-    0.02339,
-    0.02062,
-    0.02302,
-    0.05161,
-    0.0449,
-    0.03826,
-    0.05757,
-    0.03289,
-    0.04596,
-    0.02047,
-    0.03246,
-    0.02918,
-    0.03063,
-    0.03292,
-    0.02967,
-    0.02382,
-    0.00201
+    0.00892,
+    0.02432,
+    0.02473,
+    0.02673,
+    0.05155,
+    0.05439,
+    0.04511,
+    0.0569,
+    0.04045,
+    0.04428,
+    0.03014,
+    0.03809,
+    0.03737,
+    0.03615,
+    0.03645,
+    0.03446,
+    0.00593
    ],
    "plan": [
     0.05,
-    0.15,
-    0.15,
     0.15,
     0.15,
     0.15,
@@ -466,23 +470,22 @@
     0.25,
     0.25,
     0.25,
-    0.25,
     0.15,
     0.05
    ]
   },
   "mono_fold_down": {
-   "value": 1.222,
+   "value": 1.265,
    "limit": "mono loses <= 3 dB",
    "pass": true
   },
   "reverb_tail": {
-   "value": 80.794,
+   "value": 71.83,
    "limit": "50 ms RMS below -60 dBFS before the file ends",
    "pass": true,
-   "last_above_minus60_s": 80.79404166666667,
-   "file_end_s": 88.3,
-   "final_50ms_peak_dbfs": -117.64594430226686
+   "last_above_minus60_s": 71.83027083333333,
+   "file_end_s": 73.15,
+   "final_50ms_peak_dbfs": -81.39983376990786
   },
   "fragments": {
    "value": 0,
@@ -490,9 +493,9 @@
    "pass": true,
    "problems": [],
    "n_notes": {
-    "bars": 440,
-    "pad": 389,
-    "bass": 59
+    "bars": 371,
+    "pad": 320,
+    "bass": 50
    },
    "shortest_note_ms": 450.0,
    "shortest_rest_between_repeats_ms": {
@@ -500,8 +503,8 @@
     "pad": 450.0,
     "bass": 1350.0
    },
-   "last_note_end_s": 81.3,
-   "file_end_s": 88.3
+   "last_note_end_s": 72.15,
+   "file_end_s": 73.15
   },
   "envelopes": {
    "value": {
@@ -542,33 +545,33 @@
    "bands": [
     {
      "band_hz": 63,
-     "stated_s": 3.2,
-     "measured_s": 3.317,
-     "rel_err": 0.037
+     "stated_s": 2.2,
+     "measured_s": 2.322,
+     "rel_err": 0.055
     },
     {
      "band_hz": 125,
-     "stated_s": 3.0,
-     "measured_s": 2.939,
-     "rel_err": -0.02
+     "stated_s": 2.4,
+     "measured_s": 2.342,
+     "rel_err": -0.024
     },
     {
      "band_hz": 250,
-     "stated_s": 2.8,
-     "measured_s": 2.807,
-     "rel_err": 0.003
+     "stated_s": 2.5,
+     "measured_s": 2.52,
+     "rel_err": 0.008
     },
     {
      "band_hz": 500,
-     "stated_s": 2.6,
-     "measured_s": 2.598,
-     "rel_err": -0.001
+     "stated_s": 2.5,
+     "measured_s": 2.479,
+     "rel_err": -0.008
     },
     {
      "band_hz": 1000,
      "stated_s": 2.4,
-     "measured_s": 2.37,
-     "rel_err": -0.013
+     "measured_s": 2.361,
+     "rel_err": -0.016
     },
     {
      "band_hz": 2000,
@@ -600,40 +603,40 @@
  "sections": {
   "S1": {
    "start_s": 0.3,
-   "end_s": 26.4,
-   "integrated_lufs": -19.29
+   "end_s": 18.3,
+   "integrated_lufs": -19.67
   },
   "S2": {
-   "start_s": 26.4,
-   "end_s": 42.15,
-   "integrated_lufs": -12.49
+   "start_s": 18.3,
+   "end_s": 34.05,
+   "integrated_lufs": -12.88
   },
   "S3": {
-   "start_s": 42.15,
-   "end_s": 54.3,
-   "integrated_lufs": -14.76
+   "start_s": 34.05,
+   "end_s": 46.2,
+   "integrated_lufs": -15.18
   },
   "S4": {
-   "start_s": 54.3,
-   "end_s": 81.3,
-   "integrated_lufs": -18.81
+   "start_s": 46.2,
+   "end_s": 69.15,
+   "integrated_lufs": -19.23
   }
  },
  "master": {
-  "pre_gain_db": -8.520434190344767,
+  "pre_gain_db": -9.316157158297775,
   "limiter_knee": 0.7,
   "limiter_ceiling": 0.85,
-  "samples_above_knee_pct": 0.050714892412231025,
-  "max_gain_reduction_db": 4.177989066144644
+  "samples_above_knee_pct": 0.03987240829346093,
+  "max_gain_reduction_db": 4.4660407274118015
  },
  "stem_gains_db": {
   "bars": 0.0,
-  "pad": -18.587,
-  "bass": -4.229
+  "pad": -17.699,
+  "bass": -3.839
  },
  "note_counts": {
-  "bars": 440,
-  "pad": 389,
-  "bass": 59
+  "bars": 371,
+  "pad": 320,
+  "bass": 50
  }
 }

@@ -123,20 +123,39 @@ def roughness(notes, dry, master_y, gains, fade, sections) -> tuple[dict, dict]:
     # no beat may exceed the median of its own beat position across those bars by > 50 %
     beats = A.per_beat(r_dry).reshape(C.N_GENS // C.BAR_GENS, C.BAR_GENS // C.BEAT_GENS)
     rep = {}
-    for name, (b0, b1) in (("bars_2_6", (1, 6)), ("bars_15_18", (14, 18))):
+    for name, (b0, b1) in steady_bars(sections).items():
         blk = beats[b0:b1]
         dev = blk / np.median(blk, axis=0) - 1.0
         rep[name] = {"max_beat_excess": float(dev.max()), "max_abs_dev": float(np.abs(dev).max())}
     rep_ok = all(v["max_beat_excess"] <= 0.5 for v in rep.values())
     ok = rho["dry_mix"] >= 0.75 and order_ok and rep_ok
+    # diagnostics (not gated): without the two fade bars, within the event region, and with
+    # every frame's peaks normalised to unit power (roughness of the spectrum's shape only)
+    nb = len(plan)
+    bar_dry = A.per_bar(r_dry)
+    e0, e1 = C.EVENT_GEN // C.BAR_GENS, -(-sections["S4"][0] // C.BAR_GENS)
+    diag = {
+        "rho_without_fade_bars": float(stats.spearmanr(bar_dry[1:nb - 1], plan[1:nb - 1])[0]),
+        f"rho_bars_{e0 + 1}_{e1}": float(stats.spearmanr(bar_dry[e0:e1], plan[e0:e1])[0]),
+        "rho_level_normalised": float(stats.spearmanr(
+            A.per_bar(A.measured_roughness_per_gen(dry, normalise=True)), plan)[0]),
+    }
     g = _gate(round(rho["dry_mix"], 4),
-              "Spearman rho(bar roughness, plan) >= 0.75; S2 > S3 > S4 > S1; "
-              "no beat > 1.5x its bar-position median in bars 2-6 and 15-18", ok,
-              spearman=rho, section_mean_dry=sec, section_order_pass=order_ok,
+              "Spearman rho(bar roughness, plan) >= 0.75; S2 > S3 > S4 > S1; no beat > 1.5x "
+              "its bar-position median in the steady bars of S1 and S4", ok,
+              spearman=rho, diagnostics=diag, section_mean_dry=sec, section_order_pass=order_ok,
               repetition=rep, repetition_pass=rep_ok,
               per_bar_dry=A.per_bar(r_dry).round(5).tolist(), plan=list(plan))
     data = {"gen_dry": r_dry, "gen_master": r_master, "gen_model": r_model, "plan": plan}
     return g, data
+
+
+def steady_bars(sections) -> dict:
+    """Whole bars of the old equilibrium after the fade-in and before the event bar, and whole
+    bars of the settled new one before the fade-out (bar indices, end exclusive)."""
+    a0, a1 = C.FADE_IN_GENS[1] // C.BAR_GENS, C.EVENT_GEN // C.BAR_GENS
+    b0, b1 = -(-sections["S4"][0] // C.BAR_GENS), C.FADE_OUT_GENS[0] // C.BAR_GENS
+    return {f"bars_{a0 + 1}_{a1}": (a0, a1), f"bars_{b0 + 1}_{b1}": (b0, b1)}
 
 
 # ------------------------------------------------------------------ synthesis invariants
@@ -195,7 +214,8 @@ def run(wav_path: str, check_determinism: bool = True) -> tuple[dict, dict]:
 
     g = {}
     g["determinism"] = (determinism(wav_path) if check_determinism else
-                        _gate(file_sha256(wav_path), "skipped", True, skipped=True))
+                        {"value": file_sha256(wav_path), "limit": "SHA-256 identical across renders",
+                         "pass": None, "skipped": True})
     finite = all(np.isfinite(r[k]).all() for k in ("dry", "wet", "mix", "master_float"))
     g["finite"] = _gate(bool(finite), "no NaN / Inf at any stage", finite)
     dur = data_file.shape[1] / C.FS
@@ -220,7 +240,7 @@ def run(wav_path: str, check_determinism: bool = True) -> tuple[dict, dict]:
                                  explained=exp)
     ok = all(c["pass"] for c in clicks.values())
     g["clicks"] = _gate(round(clicks["master"]["worst_ratio_outside_onsets"], 3),
-                        "4 kHz HP residual <= 6x local RMS outside [-2, +40] ms of onsets "
+                        "4 kHz HP residual <= 6x local RMS outside [-2, +10] ms of onsets "
                         "(master; and each stem alone, bass saw resets excepted)",
                         ok, per_signal=clicks)
 
@@ -246,7 +266,8 @@ def run(wav_path: str, check_determinism: bool = True) -> tuple[dict, dict]:
     report = {
         "file": os.path.relpath(wav_path, ROOT),
         "format": {"sample_rate": C.FS, "bits": 24, "channels": 2, "samples": int(q.shape[1])},
-        "all_pass": all(v["pass"] for v in g.values()),
+        "all_pass": all(v["pass"] is True for v in g.values()),
+        "complete": all(v["pass"] is not None for v in g.values()),
         "gates": g,
         "sections": sections,
         "master": {k: v for k, v in r["master_info"].items() if k != "iterations"},
