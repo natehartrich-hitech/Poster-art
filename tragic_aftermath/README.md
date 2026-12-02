@@ -1,7 +1,14 @@
 # TRAGIC AFTERMATH — algorithmic composition in pure Python
 
 This is a 74-second piece, rendered as 48 kHz / 24-bit stereo:
-**[`out/tragic_aftermath.wav`](out/tragic_aftermath.wav)**. A steady world is
+**[`out/tragic_aftermath.wav`](out/tragic_aftermath.wav)**. Two other
+encodes of the same master are included:
+
+- [`out/tragic_aftermath.flac`](out/tragic_aftermath.flac): 24-bit lossless,
+  10.1 MB, decodes bit-identical to the WAV.
+- [`out/tragic_aftermath.mp3`](out/tragic_aftermath.mp3): LAME VBR at its
+  highest quality setting, 223 kbps mean, 2.1 MB. Decoded, it measures
+  −16.01 LUFS and −1.35 dBTP. A steady world is
 broken by one small, unexpected event. Chaos follows, then an aftermath, then a
 new equilibrium that is not the old one.
 
@@ -15,6 +22,7 @@ pip install -r requirements.txt
 python3 render.py            # render + full audit (incl. 2 determinism re-renders) + plots, ~2.5 min
 python3 render.py render     # just the WAV (~15 s)
 python3 render.py audit --fast
+python3 render.py encode     # FLAC + VBR MP3 from the WAV, each decoded and checked (also part of the default run)
 ```
 
 `render.py` exits with status 1 if any gate fails.
