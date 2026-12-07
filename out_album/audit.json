@@ -1,0 +1,114 @@
+{
+  "reflectance_bounds": {
+    "min": 20,
+    "max": 241,
+    "pass_": true
+  },
+  "no_clipping": {
+    "zeros": 0,
+    "full": 0,
+    "pass_": true
+  },
+  "darkroom_dmax": {
+    "p0_5": 21.003999710083008,
+    "pass_": true
+  },
+  "highlight_ceiling": {
+    "p99_9": 235.91580200195312,
+    "pass_": true
+  },
+  "surface_texture": {
+    "laplacian_std": {
+      "focal_waistband": 14.993646621704102,
+      "porch_light": 8.348164558410645,
+      "knee_blowout": 15.384039878845215,
+      "wall_shadow_hem": 8.137493133544922,
+      "yard_night": 3.2498393058776855
+    },
+    "floor": 2.0,
+    "pass_": true
+  },
+  "type_contrast": {
+    "rows": [
+      {
+        "item": "title:Pants Pic is",
+        "cap_px": 41.0,
+        "fg": [
+          220.0,
+          215.0,
+          202.0
+        ],
+        "bg": [
+          21.0,
+          22.0,
+          24.0
+        ],
+        "ratio": 12.601882774640554,
+        "worst_ratio": 12.592677369223422
+      },
+      {
+        "item": "title:the Hardest Pic",
+        "cap_px": 41.0,
+        "fg": [
+          220.0,
+          215.0,
+          202.0
+        ],
+        "bg": [
+          21.0,
+          22.0,
+          24.0
+        ],
+        "ratio": 12.601882774640554,
+        "worst_ratio": 12.592677369223422
+      },
+      {
+        "item": "band",
+        "cap_px": 25.0,
+        "fg": [
+          221.0,
+          216.0,
+          204.0
+        ],
+        "bg": [
+          21.0,
+          22.0,
+          24.0
+        ],
+        "ratio": 12.733406123900169,
+        "worst_ratio": 12.724104643493815
+      }
+    ],
+    "floor": 7.0,
+    "pass_": true
+  },
+  "type_margin": {
+    "px": 96,
+    "pass_": true
+  },
+  "thumbnail_300": {
+    "type_ratio": 4.5300562291750675,
+    "pass_": true
+  },
+  "fonts": {
+    "fonts": [
+      {
+        "font": "InstrumentSans-w500.ttf",
+        "licence": "OFL-instrumentsans.txt",
+        "present": true
+      },
+      {
+        "font": "InstrumentSerif-Italic.ttf",
+        "licence": "OFL-instrumentserif.txt",
+        "present": true
+      }
+    ],
+    "pass_": true
+  },
+  "_all_pass": true,
+  "_meta": {
+    "ss": 2,
+    "focus_m": 1.740380471895459,
+    "seconds": 183.6
+  }
+}

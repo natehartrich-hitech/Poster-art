@@ -1,3 +1,10 @@
+# Poster art in pure Python
+
+This repo holds two deterministic print pieces:
+
+* **FACE CHORDS — *Pants Pic is the Hardest Pic*** — a 2048² album sleeve: a night flash snapshot of jeans on a clothesline. See [ALBUM.md](ALBUM.md); run `python3 render_album.py`.
+* **CARDIAC BEARS** — a screen-print cinema poster, documented below.
+
 # CARDIAC BEARS — a deterministic screen-print poster in pure Python
 
 A fan-made cinema poster for a fictional film, *Cardiac Bears*, starring Caleb
