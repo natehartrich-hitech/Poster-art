@@ -1,0 +1,104 @@
+{
+  "size": 2048,
+  "crops": {
+    "focal": [
+      458,
+      649,
+      1300,
+      1413
+    ],
+    "sand": [
+      614,
+      1638,
+      1254,
+      2048
+    ],
+    "trunk": [
+      1474,
+      696,
+      1894,
+      1116
+    ],
+    "shore": [
+      122,
+      1136,
+      842,
+      1396
+    ]
+  },
+  "gates": {
+    "bounds_18_242": {
+      "min": 20,
+      "max": 242,
+      "pass": true
+    },
+    "no_pure_black_white": {
+      "zeros": 0,
+      "full": 0,
+      "pass": true
+    },
+    "dmax_shadow_depth": {
+      "p0.1_luma": 25.1,
+      "target": [
+        18,
+        30
+      ],
+      "pass": true
+    },
+    "highlight_reach": {
+      "p99.9_luma": 236.6,
+      "pass": true
+    },
+    "silhouette_not_crushed": {
+      "median_luma": 33.3,
+      "pass": true
+    },
+    "surface_texture_laplacian_std": {
+      "focal": 20.69,
+      "sand": 6.7,
+      "trunk": 9.29,
+      "shore": 27.05,
+      "floor": 2.0,
+      "pass": true
+    },
+    "text_contrast_wcag": {
+      "title": {
+        "vs_median": 6.76,
+        "vs_p90": 4.5,
+        "floor": 4.5
+      },
+      "subtitle": {
+        "vs_median": 4.87,
+        "vs_p90": 3.69,
+        "floor": 4.5
+      },
+      "catalog": {
+        "vs_median": 5.3,
+        "vs_p90": 3.65,
+        "floor": 4.5
+      },
+      "pass": true
+    },
+    "type_clear_of_silhouettes": {
+      "title": 34.4,
+      "subtitle": 110.1,
+      "catalog": 484.0,
+      "floor_px": 24,
+      "pass": true
+    },
+    "thumb160_title_contrast": {
+      "ratio": 6.87,
+      "floor": 3.0,
+      "pass": true
+    },
+    "bundled_fonts_only": {
+      "fonts": [
+        "Fraunces-SoftBlack.ttf",
+        "Fraunces-SoftItalic.ttf",
+        "Fraunces-Text.ttf"
+      ],
+      "pass": true
+    }
+  },
+  "pass": true
+}
