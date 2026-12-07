@@ -63,11 +63,9 @@ def outline() -> np.ndarray:
             (236, 520), (230, 690), (222, 860), (215, 988)]),
         cr([(215, 988), (170, 990.5), (120, 989), (70, 984), (25, 977)]),
         cr([(25, 977), (21, 800), (13, 560), (6, 400), (0, 302)]),
-        cr([(0, 302), (-6, 400), (-12, 560), (-17, 760), (-20, 878)]),
-        np.array([(-20, 878), (-25.5, 884), (-25.5, 933)]),
-        cr([(-25.5, 933), (-80, 936.5), (-140, 937.5), (-229, 934)]),
-        np.array([(-229, 934), (-229.5, 884), (-224, 878)]),
-        cr([(-224, 878), (-222, 690), (-232, 520), (-242, 360), (-244, 290), (-237, 230),
+        cr([(0, 302), (-6, 400), (-12, 560), (-17, 760), (-21, 880), (-23, 984)]),
+        cr([(-23, 984), (-70, 986), (-120, 985), (-170, 982), (-221, 978)]),
+        cr([(-221, 978), (-224, 860), (-222, 690), (-232, 520), (-242, 360), (-244, 290), (-237, 230),
             (-221, 160), (-207, 90), (-200, 30), (-196, -2)]),
         np.stack([xs, top(xs)], 1)[::-1] * np.array([-1, 1]),
     ]
@@ -131,7 +129,6 @@ def build(seed: int = 3) -> JeansTex:
     facing = R(op(op(facing_r, facing_l, UNION), sil_path, INTERSECT))
     coin = R(poly([(-191, 47), (-134, 47), (-136, 104), (-189, 106)]))
     fly = R(poly([(2, 47)] + [tuple(p) for p in cr([(40, 47), (40, 170), (33, 196), (2, 212)], 12)]))
-    cuff = (X < -20) * smoothstep(882, 886, Y) * sil
     rng = np.random.default_rng(seed + 40)
     ang = np.linspace(0, 2 * np.pi, 90, endpoint=False)
     rad = 1 + 0.10 * np.sin(3 * ang + 1.3) + 0.06 * np.sin(7 * ang) + rng.normal(0, 0.035, ang.size)
@@ -179,9 +176,11 @@ def build(seed: int = 3) -> JeansTex:
     h += -1.8 * np.exp(-((Y - (T + 40)) / 1.5) ** 2) * sil           # waistband seam groove
     h += -2.6 * facing + 2.0 * fly + 1.0 * coin
     h += -2.2 * np.exp(-(X - 1.0) ** 2 / 2.0) * (Y > 45) * (Y < 212)  # fly edge
-    hem_y = np.interp(X, [25, 70, 120, 170, 215], [977, 984, 989, 990.5, 988]).astype(np.float32)
-    h += 2.4 * np.exp(-((Y - hem_y + 9) / 5.0) ** 2) * (X > 20)       # hem roll
-    h += 3.5 * cuff + 3.0 * np.exp(-((Y - 885) / 3.0) ** 2) * (X < -20)
+    hem_y = np.where(X > 0,
+                     np.interp(X, [25, 70, 120, 170, 215], [977, 984, 989, 990.5, 988]),
+                     np.interp(X, [-221, -170, -120, -70, -23], [978, 982, 985, 986, 984])).astype(np.float32)
+    legs = np.abs(X) > 20
+    h += 2.4 * np.exp(-((Y - hem_y + 9) / 5.0) ** 2) * legs           # hem roll
     h = h * sil
     h = h * (1 - rip) + (h - 14.0) * rip
     h = ndimage.gaussian_filter(h, 1.0)
@@ -208,7 +207,7 @@ def build(seed: int = 3) -> JeansTex:
     conv = -ndimage.laplace(hs) * PX * PX
     f += np.clip(conv * 0.16, -0.22, 0.36)
     f += 0.20 * np.exp(-d / 4.0)                                      # edge roping
-    band = smoothstep(hem_y - 34, hem_y - 2, Y) * (X > 20)
+    band = smoothstep(hem_y - 34, hem_y - 2, Y) * legs
     f += 0.25 * band * (0.5 + 0.5 * np.sin(2 * np.pi * (X / 9.0 + Y / 14.0)))
     f += 0.10 * loops + 0.10 * np.exp(-((Y - T) / 3.0) ** 2)
     f = np.clip(f, 0, 1)
@@ -220,17 +219,6 @@ def build(seed: int = 3) -> JeansTex:
     hi = np.clip((f - 0.5) / 0.5, 0, 1)[..., None]
     alb = c0 + (c1 - c0) * lo + (c2 - c1) * hi
     alb = alb * (1 - 0.12 * facing[..., None])
-
-    # cuff shows the reverse of the cloth: white weft, faint twill, selvedge ID
-    tw = 0.5 + 0.5 * np.sin(2 * np.pi * (X + Y) / 2.6)
-    rev = np.array([0.135, 0.165, 0.245], np.float32) * (0.88 + 0.24 * tw[..., None])
-    rev = rev * (1 + 0.06 * fbm(seed + 5, X / 1.5, Y / 8.0, octaves=2)[..., None])
-    rev = rev * (1 - 0.30 * smoothstep(905, 934, Y)[..., None])
-    alb = alb * (1 - cuff[..., None]) + rev * cuff[..., None]
-    selv = cuff * smoothstep(-215.5, -214.5, X) * (1 - smoothstep(-206.5, -205.5, X))
-    red = selv * np.exp(-((X + 210.5) / 0.9) ** 2)
-    alb = alb * (1 - selv[..., None]) + np.array([0.62, 0.60, 0.53], np.float32) * selv[..., None]
-    alb = alb * (1 - red[..., None]) + np.array([0.40, 0.035, 0.03], np.float32) * red[..., None]
 
     # knee blow-out: dark inside, white weft threads bridging, frayed rim
     inside = np.array([0.075, 0.090, 0.130], np.float32)
@@ -266,8 +254,9 @@ def build(seed: int = 3) -> JeansTex:
             st.addPath(stroke(polyline_path(sp), 0.85, dash))
     for off in (4.0, 9.0):           # flat-felled inseams
         st.addPath(stroke(polyline_path(cr([(25 - off, 977), (21 - off, 800), (12 - off * 0.9, 560), (6 - off * 0.6, 400), (0, 312)])), 0.85, dash))
-        st.addPath(stroke(polyline_path(cr([(-20 + off, 878), (-17 + off, 760), (-12 + off * 0.9, 560), (-6 + off * 0.6, 400), (0, 312)])), 0.85, dash))
+        st.addPath(stroke(polyline_path(cr([(-23 + off, 984), (-21 + off, 880), (-17 + off, 760), (-12 + off * 0.9, 560), (-6 + off * 0.6, 400), (0, 312)])), 0.85, dash))
     st.addPath(stroke(polyline_path(cr([(27, 966), (70, 973), (120, 978), (170, 979.5), (212, 977)])), 0.85, dash))
+    st.addPath(stroke(polyline_path(cr([(-25, 973), (-70, 975), (-120, 974), (-170, 971), (-218, 967)])), 0.85, dash))
     for yy in (52.0, 57.0):
         st.addPath(stroke(polyline_path([(-190, yy), (-135, yy)]), 0.85, dash))
     st.addPath(stroke(polyline_path([(-189.5, 57), (-188, 106)]), 0.85, dash))

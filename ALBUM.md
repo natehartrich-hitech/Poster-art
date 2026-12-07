@@ -18,7 +18,7 @@ python3 render_album.py --ss 1   # quicker look
 | Choice | Decision |
 |---|---|
 | Image | A night snapshot on a compact 35 mm point-and-shoot (28 mm, f/3.5). The on-camera flash fires with the shutter dragged: someone stepped out the back door to photograph a pair of jeans on the line, because selling or showing off a pair of pants is, famously, the hardest pic. |
-| Subject | Worn selvedge jeans pinned at the waistband on a braided cotton line, 0.5 m off a cream clapboard wall. They have one cuffed leg with the red-ID selvedge showing and a blown-out right knee with bridging weft threads. They also carry whiskers, thigh and knee fades, and copper rivets. |
+| Subject | Worn jeans pinned at the waistband on a braided cotton line, 0.5 m off a cream clapboard wall, hems down the way laundry actually hangs. They have a blown-out right knee with bridging weft threads and roped, slightly uneven hems. They also carry whiskers, thigh and knee fades, and copper rivets. |
 | Light | Hard on-camera flash up-left of the lens throws a crisp offset shadow of the jeans and clothesline down-right onto the siding. A 60 W jelly-jar porch light gives a warm pool, long lap shadows and the scallop its cast base throws upward. The ambient exposure carries 4.5 px of hand shake while the flash freezes the subject. |
 | Beyond the corner | The yard at night: town glow behind a soft treeline, one sodium streetlight, a lit window far off and fireflies. It is also where the type lives. |
 | Medium | Colour negative (Kodak Gold-like) printed as a C-type: Hill-curve toe and shoulder per channel with slight crossover, warm halation, and two-scale dye-cloud grain. |
@@ -60,6 +60,7 @@ These are the changes the full-size and 1:1 reviews drove:
 * **Peeling paint:** The first chips read as camouflage blots. They are now sparser, follow the grain, sit on lighter silvered wood, and gather at the laps and the splash zone.
 * **Porch light:** It started as a blown-out gray box. It became black cast metal with physically placed flash catchlights. The plate now sits in its own cap's shadow, and the wire guard registers to the glass.
 * **Jeans:** The fades are asymmetric now, with the ripped right leg the most worn. The hem is slanted, and the ridges carry more convexity wear. The knee hole shows the pale reverse of the back panel instead of a black slot.
+* **Laundry logic:** An early version had one leg cuffed, showing the selvedge. Nobody hangs wet jeans with a cuff rolled, let alone one leg, so both legs now hang with plain hems.
 * **Moths:** Moths near the bulb were tried and removed. Against a blown-out wall they vanished, and as warm flutter streaks they read as a glint artifact.
 * **Yard:** The night beyond the corner gained a town-glow treeline so it is a place, not a slab, while staying dark enough for the type.
 

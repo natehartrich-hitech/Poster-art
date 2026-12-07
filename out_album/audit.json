@@ -19,11 +19,11 @@
   },
   "surface_texture": {
     "laplacian_std": {
-      "focal_waistband": 14.993646621704102,
-      "porch_light": 8.348164558410645,
-      "knee_blowout": 15.384039878845215,
-      "wall_shadow_hem": 8.137493133544922,
-      "yard_night": 3.2498393058776855
+      "focal_waistband": 14.99356460571289,
+      "porch_light": 8.348234176635742,
+      "knee_blowout": 15.38407039642334,
+      "wall_shadow_hem": 7.984148025512695,
+      "yard_night": 3.2498397827148438
     },
     "floor": 2.0,
     "pass_": true
@@ -109,6 +109,6 @@
   "_meta": {
     "ss": 2,
     "focus_m": 1.740380471895459,
-    "seconds": 183.6
+    "seconds": 165.1
   }
 }
